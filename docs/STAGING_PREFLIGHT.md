@@ -39,6 +39,24 @@
 }
 ```
 
+## Firebase Functions — безопасный staging deploy
+
+Корневой `firebase.json` указывает Functions source на `server/` и runtime Node.js 22. Это только конфигурация CLI; она **не выполняет деплой** и не выбирает Firebase project автоматически.
+
+После создания отдельного проекта и локальной проверки конфигурации:
+1. Установить/использовать Firebase CLI и выполнить `firebase login`.
+2. Убедиться, что выбран именно staging Project ID из локального `staging-config.local.json`.
+3. Развернуть только Functions, явно указав staging project:
+
+```bash
+firebase deploy --only functions --project YOUR_STAGING_PROJECT_ID
+firebase functions:list --project YOUR_STAGING_PROJECT_ID
+```
+
+Не использовать `firebase deploy` без `--only functions`: корневой Firebase config также содержит Firestore Rules, которые пока не прошли staging-приёмку. Не подставлять `dream-and-go` и не выполнять deploy в production.
+
+Наличие Functions deployment само по себе не закрывает проверку callable transport: клиентский Firebase Functions SDK, App Check token exchange и сценарии двух аккаунтов должны быть проверены отдельно. Rollout flags остаются выключенными.
+
 ## Что проверяет preflight
 
 - Идентификатор проекта соответствует отдельному `*-staging` проекту, не `dream-and-go` и не `demo-*`.

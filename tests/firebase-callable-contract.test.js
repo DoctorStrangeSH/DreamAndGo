@@ -28,7 +28,7 @@ test('every callable endpoint referenced by the client is exported by the Functi
 
     assert.ok(referencedEndpoints.size > 0, 'No client callable endpoints were discovered');
     const missing = [...referencedEndpoints].filter(name => !exportedEndpoints.has(name));
-    assert.deepEqual(missing, [], \`Client callable endpoints missing from server/index.js: \${missing.join(', ')}\`);
+    assert.deepEqual(missing, [], 'Client callable endpoints missing from server/index.js: ' + missing.join(', '));
 });
 
 test('server callable modules explicitly enforce App Check in the configured region', async () => {
@@ -43,7 +43,7 @@ test('server callable modules explicitly enforce App Check in the configured reg
 
     for (const path of modules) {
         const source = await readFile(new URL(path, import.meta.url), 'utf8');
-        assert.match(source, /region:\s*['"]europe-west3['"]/, \`\${path} must use europe-west3\`);
-        assert.match(source, /enforceAppCheck:\s*true/, \`\${path} must enforce App Check\`);
+        assert.match(source, /region:\s*['"]europe-west3['"]/, path + ' must use europe-west3');
+        assert.match(source, /enforceAppCheck:\s*true/, path + ' must enforce App Check');
     }
 });

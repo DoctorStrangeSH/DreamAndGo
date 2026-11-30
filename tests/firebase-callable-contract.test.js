@@ -43,7 +43,8 @@ test('server callable modules explicitly enforce App Check in the configured reg
 
     for (const path of modules) {
         const source = await readFile(new URL(path, import.meta.url), 'utf8');
-        assert.match(source, /region:\s*['"]europe-west3['"]/, path + ' must use europe-west3');
+        assert.match(source, /const\s+REGION\s*=\s*['"]europe-west3['"]/, path + ' must declare europe-west3');
+        assert.match(source, /region:\s*REGION/, path + ' must use its declared region');
         assert.match(source, /enforceAppCheck:\s*true/, path + ' must enforce App Check');
     }
 });

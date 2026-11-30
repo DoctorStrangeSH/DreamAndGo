@@ -76,6 +76,66 @@ test('case-insensitive legacy collisions block every write and keep registry clo
     assert.equal((await control.get()).get('ready'), false);
 });
 
+test('partial apply failure is safely resumable without duplicating existing reservations', async () => {
+    await registry.set({ ready: false, schemaVersion: 1, legacyBackfillComplete: false });
+    await db.collection(collections.usersCollection).doc('backfill-partial-a').set({ username: 'Partial_Alice' });
+    await db.collection(collections.usersCollection).doc('backfill-partial-b').set({ username: 'Partial_Bob' });
+
+    let injected = false;
+    const flakyDb = {
+        collection(name) {
+            const collectionRef = db.collection(name);
+            if (name !== collections.reservationsCollection) return collectionRef;
+            return {
+                ...collectionRef,
+                doc(id) {
+                    const documentRef = collectionRef.doc(id);
+                    if (id !== 'partial_bob') return documentRef;
+                    return {
+                        ...documentRef,
+                        async create(data) {
+                            if (!injected) {
+                                injected = true;
+                                throw new Error('injected transient write failure');
+                            }
+                            return documentRef.create(data);
+                        },
+                        get: (...args) => documentRef.get(...args)
+                    };
+                },
+                get: (...args) => collectionRef.get(...args)
+            };
+        }
+    };
+
+    await assert.rejects(
+        runUsernameReservationBackfill(flakyDb, {
+            ...collections,
+            apply: true,
+            registrationFrozen: true,
+            backupVerified: true,
+            serverTimestamp: timestamp
+        }),
+        /injected transient write failure/
+    );
+    assert.equal((await db.collection(collections.reservationsCollection).doc('partial_alice').get()).get('uid'), 'backfill-partial-a');
+    assert.equal((await db.collection(collections.reservationsCollection).doc('partial_bob').get()).exists, false);
+
+    const resumed = await runBackfill({
+        apply: true,
+        registrationFrozen: true,
+        backupVerified: true,
+        serverTimestamp: timestamp
+    });
+    assert.equal(resumed.safe, true);
+    assert.equal(resumed.created, 1);
+    assert.equal(resumed.missingReservations, 2);
+    assert.equal(resumed.postflightVerified, true);
+    assert.equal((await db.collection(collections.reservationsCollection).doc('partial_alice').get()).get('uid'), 'backfill-partial-a');
+    assert.equal((await db.collection(collections.reservationsCollection).doc('partial_bob').get()).get('uid'), 'backfill-partial-b');
+    assert.equal((await registry.get()).get('ready'), false);
+});
+
 test('active registry prevents a backfill from running', async () => {
     await registry.set({
         ready: true, schemaVersion: 1, legacyBackfillComplete: true

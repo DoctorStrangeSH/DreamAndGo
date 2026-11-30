@@ -106,7 +106,7 @@
 | Адаптивность / UX | Bootstrap и единый CSS в main; PR #1 содержит Atlas CSS/preview и screenshot workflow | Частично; screenshots — offline preview, не browser E2E |
 | Security Rules | 15.11 владелец сообщил, что после обнаружения permissive `allow read, write: if true` опубликовал emergency deny-all `allow read, write: if false`; текущая live-версия после этого не проверялась напрямую | Критический блокер; не заменять на permissive rules без аудита и staging |
 | Cloud Functions / Chat v2 | Серверный код находится в PR #1 и явно описан как candidate | Не включено в production |
-| Username registry / migrations | Скрипты и серверная реализация находятся в PR #1 | Не запускать до backup/dry-run/staging |
+| Username registry / migrations | Backfill planner, server operation, staging-allowlisted CLI and Emulator rehearsal tests restored into this branch; see `USERNAME_REGISTRY_MIGRATION.md` | Exact-HEAD CI, real staging dry-run, verified backup/restore, registration freeze and independent review remain required |
 | App Check | Web App Check/reCAPTCHA Enterprise зарегистрирован; по последнему известному состоянию enforcement не включён (15.11) | Нужны read-only проверка текущего состояния и отдельный rollout после staging |
 | Backup / restore | Есть candidate rehearsal-код и инструкции в PR #1 | Нужна проверка на копии данных |
 | Экспорт / удаление данных | JSON-экспорт частично реализован в main (`travels`, `restaurants`, `movies`, `books`, `dreams`, `friends`, профиль и achievements); состав неполный/не сверенный. Процесса удаления Auth + связанных данных не найдено | Экспорт требует полного инвентаря; удаление аккаунта выключено до безопасного server-side процесса и политики хранения |

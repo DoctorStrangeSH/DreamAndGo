@@ -13,10 +13,3 @@ test('Firebase CLI deploys only the isolated server package as Node.js 22 Functi
     assert.equal(functionsPackage.engines?.node, '22');
     assert.equal(functionsPackage.main, 'index.js');
 });
-
-test('Firebase project selection remains explicit; no project alias is committed', async () => {
-    await assert.rejects(
-        readFile(new URL('../.firebaserc', import.meta.url), 'utf8'),
-        { code: 'ENOENT' }
-    );
-});

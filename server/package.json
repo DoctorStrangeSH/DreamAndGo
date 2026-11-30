@@ -8,12 +8,14 @@
   },
   "scripts": {
     "test": "node --test",
-    "test:emulator": "node --test --test-concurrency=1 *emulator.test.js",
+    "test:emulator": "node --test --test-concurrency=1 *emulator.test.js *.emulator.test.mjs",
     "chat:inventory": "node scripts/chat-migration-inventory.js",
     "test:chat-inventory": "node --test chat-migration-inventory.test.js",
     "test:chat-backup": "node --test chat-migration-backup.test.js",
     "chat:backup": "node scripts/chat-migration-backup.js",
-    "chat:verify-backup": "node scripts/chat-migration-backup-verify.js"
+    "chat:verify-backup": "node scripts/chat-migration-backup-verify.js",
+    "username:backfill": "node scripts/backfill-username-reservations.mjs",
+    "test:username-backfill": "node --test ../tests/username-backfill-plan.test.js ../tests/username-backfill-cli.test.js"
   },
   "dependencies": {
     "firebase-admin": "^13.0.0",

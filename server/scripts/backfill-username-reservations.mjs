@@ -4,7 +4,7 @@
  * Apply is staging-only unless a separately reviewed operational policy is approved.
  * Never changes users/{uid} and never activates system/usernameRegistry.
  */
-import { runUsernameReservationBackfill } from '../server/username-backfill.js';
+import { runUsernameReservationBackfill } from '../username-backfill.js';
 
 function readArguments(argv) {
     const args = {};
@@ -47,7 +47,7 @@ function usage() {
         'The production project dream-and-go is always blocked.',
         'The registry readiness flag is never activated by this tool.',
         ''
-    ].join('\\n');
+    ].join('\n');
 }
 
 async function main() {
@@ -61,7 +61,7 @@ async function main() {
     const allowedProjectId = process.env.USERNAME_BACKFILL_ALLOWED_PROJECT_ID;
     const ambientProjectId = process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT;
     if (!/^[a-z][a-z0-9-]{3,62}$/.test(projectId || '')) {
-        throw new Error('Некорректный --project-id.\\n' + usage());
+        throw new Error('Некорректный --project-id.\n' + usage());
     }
     if (projectId === 'dream-and-go') throw new Error('Production project is permanently blocked.');
     if (args['confirm-non-production'] !== true) {
@@ -91,14 +91,14 @@ async function main() {
             serverTimestamp: () => FieldValue.serverTimestamp()
         });
         // Only aggregate counters are emitted. Never print usernames, emails or UIDs.
-        process.stdout.write(JSON.stringify({ projectId, ...result }, null, 2) + '\\n');
+        process.stdout.write(JSON.stringify({ projectId, ...result }, null, 2) + '\n');
         if (result.reason === 'preflight-blocked') {
             throw new Error('Preflight blocked. Resolve invalid usernames, collisions or reservation mismatches manually.');
         }
         if (result.postflightVerified) {
-            process.stdout.write('Postflight verified. Registry remains CLOSED; no readiness flag was changed.\\n');
+            process.stdout.write('Postflight verified. Registry remains CLOSED; no readiness flag was changed.\n');
         } else if (!args.apply) {
-            process.stdout.write('Read-only dry-run complete. No Firestore documents were written.\\n');
+            process.stdout.write('Read-only dry-run complete. No Firestore documents were written.\n');
         }
     } finally {
         const { deleteApp } = await import('firebase-admin/app');
@@ -107,6 +107,6 @@ async function main() {
 }
 
 main().catch(error => {
-    process.stderr.write('Username migration stopped: ' + error.message + '\\n');
+    process.stderr.write('Username migration stopped: ' + error.message + '\n');
     process.exitCode = 1;
 });

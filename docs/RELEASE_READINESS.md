@@ -408,3 +408,12 @@
 - [x] Added planner/CLI unit tests and a Firestore Emulator rehearsal using isolated test collections with cleanup.
 - [ ] Exact-HEAD CI for the reconciled changes is pending.
 - [ ] No real Firebase project has been read or modified. Staging project provisioning, actual dry-run, backup/restore verification and independent review remain required.
+
+
+## CI follow-up — callable contract test correction (2026-11-30)
+
+- Run `46440181210` failed in the newly added static contract test, not in application behavior: callable modules correctly declare `const REGION = 'europe-west3'` and pass `region: REGION`; the test incorrectly required an inline string literal.
+- Updated `tests/firebase-callable-contract.test.js` to assert the shared constant declaration and its use, while retaining the `enforceAppCheck: true` assertion.
+- The root `npm test` already includes `tests/*.test.js`; username planner and CLI tests are included by that glob. A temporary explicit duplicate addition was reverted.
+- Exact-HEAD run for corrected commit `896ebd3e8d7ea4a795f4edcf6084e666f902ce47`: [run 46440692956](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46440692956), currently in progress at the time of this update.
+- Until this run completes successfully, exact-HEAD CI remains **PENDING** and the release remains **NOT READY**.

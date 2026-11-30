@@ -5,7 +5,8 @@ import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { runUsernameReservationBackfill } from './username-backfill.js';
 
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Must run against Firestore emulator only');
-const app = initializeApp({ projectId: 'demo-dreamandgo-chat-rules' }, 'username-backfill-tests');
+const projectId = process.env.GCLOUD_PROJECT || 'demo-dream-and-go';
+const app = initializeApp({ projectId }, 'username-backfill-tests');
 const db = getFirestore(app);
 const timestamp = () => FieldValue.serverTimestamp();
 const collections = {
@@ -87,4 +88,15 @@ test('active registry prevents a backfill from running', async () => {
     );
 });
 
-test.after(async () => { await deleteApp(app); });
+test.after(async () => {
+    for (const collection of [collections.usersCollection, collections.reservationsCollection]) {
+        const snapshot = await db.collection(collection).get();
+        if (!snapshot.empty) {
+            const batch = db.batch();
+            snapshot.docs.forEach(document => batch.delete(document.ref));
+            await batch.commit();
+        }
+    }
+    await registry.delete();
+    await deleteApp(app);
+});

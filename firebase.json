@@ -24,7 +24,12 @@
       ".git",
       "firebase-debug.log",
       "firebase-debug.*.log",
-      "*.local"
+      "*.local",
+      "**/*.test.js",
+      "scripts/**",
+      "coverage/**",
+      "test-results/**",
+      "*.md"
     ]
   }
 }

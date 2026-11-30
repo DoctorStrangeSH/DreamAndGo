@@ -30,7 +30,7 @@
 | Репозиторий и CI | VERIFIED | Exact-HEAD CI run `45152046369` зелёный: Unit 150/150, Chromium 4/4, Auth + Firestore Emulator 23/23, syntax 92/92 | Полный staging sign-off и оставшиеся пользовательские приёмочные сценарии |
 | Регистрация V2 | PARTIAL | Серверные callables, клиентский adapter, recovery flow и fail-closed rollout gates реализованы | Реальный App Check site key, staging Functions, HTTPS callable transport, Auth/App Check end-to-end |
 | Профиль и приватность | PARTIAL | Owner-scoped read/update callables, публичная allowlist-проекция и UI-настройки реализованы в candidate | Callable transport, Rules для публичной проекции, согласие и два реальных аккаунта в staging |
-| Username Registry | PARTIAL | Транзакционная резервация, уникальность и закрытый migration gate покрыты тестами | Legacy dry-run, collision report, backup, rollback rehearsal и подтверждённый backfill |
+| Username Registry | PARTIAL | Reservation callable, planner, staging-allowlisted backfill CLI, dry-run/apply gates and Emulator rehearsal tests are present in this branch | Exact-HEAD CI, real staging dry-run, verified backup/restore, registration freeze and independent collision review |
 | Firestore Rules | PARTIAL | Candidate Rules now allow only public projection reads, owner inbox reads and participant chat/message reads; client writes remain denied; Rules Emulator matrix added | Exact-HEAD Rules Emulator execution, remaining owner-scoped collection policies and staging acceptance |
 | Chat V2 | PARTIAL | Server authorization, callable-backed client, read-only listeners, cursor history, receipts, mutual block controls; exact-HEAD Unit/Emulator and real Chromium IndexedDB/offline queue tests are green | Two real Firebase accounts in staging, callable + App Check transport, full UI offline/reconnect acceptance and legacy migration rehearsal |
 | Остальные MUST-модули | NOT VERIFIED | Требования перечислены в PRODUCT_SPEC и DELIVERY_PLAN | Реальная интеграция с UI, права доступа, сохранность данных и staging-приёмка каждого MUST-сценария |
@@ -397,3 +397,14 @@
 - [x] Added five staging-build tests; generated output remains under ignored `dist/`.
 - [ ] Exact-HEAD CI after this implementation is pending.
 - [ ] No real Firebase project, deployment, production setting, or rollout flag was changed.
+
+
+## Username Registry backfill restored to integration branch — 2026-11-30
+
+- [x] Restored the existing pure planner and backfill operation from `refactor/security-foundation` into `integration/v1.0-reconciliation`; no new schema was invented.
+- [x] Added the CLI under `server/scripts/backfill-username-reservations.mjs`; dry-run is default and emits aggregate counts only.
+- [x] Added exact project allowlisting via `USERNAME_BACKFILL_ALLOWED_PROJECT_ID`, mandatory non-production confirmation, ambient-project match, and permanent refusal of `dream-and-go`.
+- [x] Apply requires explicit registration-freeze and verified-backup acknowledgements; it creates only missing reservations, rechecks postflight, and never activates the registry.
+- [x] Added planner/CLI unit tests and a Firestore Emulator rehearsal using isolated test collections with cleanup.
+- [ ] Exact-HEAD CI for the reconciled changes is pending.
+- [ ] No real Firebase project has been read or modified. Staging project provisioning, actual dry-run, backup/restore verification and independent review remain required.

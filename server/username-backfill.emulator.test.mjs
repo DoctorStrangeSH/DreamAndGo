@@ -77,15 +77,22 @@ test('case-insensitive legacy collisions block every write and keep registry clo
 });
 
 test('partial apply failure is safely resumable without duplicating existing reservations', async () => {
-    await registry.set({ ready: false, schemaVersion: 1, legacyBackfillComplete: false });
-    await db.collection(collections.usersCollection).doc('backfill-partial-a').set({ username: 'Partial_Alice' });
-    await db.collection(collections.usersCollection).doc('backfill-partial-b').set({ username: 'Partial_Bob' });
+    const partialCollections = {
+        usersCollection: 'migrationPartialUsers',
+        reservationsCollection: 'migrationPartialReservations',
+        registryCollection: 'system',
+        registryDocument: 'usernameRegistryPartialTest'
+    };
+    const partialRegistry = db.collection('system').doc(partialCollections.registryDocument);
+    await partialRegistry.set({ ready: false, schemaVersion: 1, legacyBackfillComplete: false });
+    await db.collection(partialCollections.usersCollection).doc('backfill-partial-a').set({ username: 'Partial_Alice' });
+    await db.collection(partialCollections.usersCollection).doc('backfill-partial-b').set({ username: 'Partial_Bob' });
 
     let injected = false;
     const flakyDb = {
         collection(name) {
             const collectionRef = db.collection(name);
-            if (name !== collections.reservationsCollection) return collectionRef;
+            if (name !== partialCollections.reservationsCollection) return collectionRef;
             return {
                 ...collectionRef,
                 doc(id) {
@@ -110,7 +117,7 @@ test('partial apply failure is safely resumable without duplicating existing res
 
     await assert.rejects(
         runUsernameReservationBackfill(flakyDb, {
-            ...collections,
+            ...partialCollections,
             apply: true,
             registrationFrozen: true,
             backupVerified: true,
@@ -118,10 +125,11 @@ test('partial apply failure is safely resumable without duplicating existing res
         }),
         /injected transient write failure/
     );
-    assert.equal((await db.collection(collections.reservationsCollection).doc('partial_alice').get()).get('uid'), 'backfill-partial-a');
-    assert.equal((await db.collection(collections.reservationsCollection).doc('partial_bob').get()).exists, false);
+    assert.equal((await db.collection(partialCollections.reservationsCollection).doc('partial_alice').get()).get('uid'), 'backfill-partial-a');
+    assert.equal((await db.collection(partialCollections.reservationsCollection).doc('partial_bob').get()).exists, false);
 
-    const resumed = await runBackfill({
+    const resumed = await runUsernameReservationBackfill(db, {
+        ...partialCollections,
         apply: true,
         registrationFrozen: true,
         backupVerified: true,
@@ -133,7 +141,7 @@ test('partial apply failure is safely resumable without duplicating existing res
     assert.equal(resumed.postflightVerified, true);
     assert.equal((await db.collection(collections.reservationsCollection).doc('partial_alice').get()).get('uid'), 'backfill-partial-a');
     assert.equal((await db.collection(collections.reservationsCollection).doc('partial_bob').get()).get('uid'), 'backfill-partial-b');
-    assert.equal((await registry.get()).get('ready'), false);
+    assert.equal((await partialRegistry.get()).get('ready'), false);
 });
 
 test('active registry prevents a backfill from running', async () => {
@@ -149,7 +157,7 @@ test('active registry prevents a backfill from running', async () => {
 });
 
 test.after(async () => {
-    for (const collection of [collections.usersCollection, collections.reservationsCollection]) {
+    for (const collection of [collections.usersCollection, collections.reservationsCollection, 'migrationPartialUsers', 'migrationPartialReservations']) {
         const snapshot = await db.collection(collection).get();
         if (!snapshot.empty) {
             const batch = db.batch();
@@ -158,5 +166,6 @@ test.after(async () => {
         }
     }
     await registry.delete();
+    await db.collection('system').doc('usernameRegistryPartialTest').delete();
     await deleteApp(app);
 });

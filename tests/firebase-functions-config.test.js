@@ -9,7 +9,9 @@ test('Firebase CLI deploys only the isolated server package as Node.js 22 Functi
     assert.equal(firebase.functions?.source, 'server');
     assert.equal(firebase.functions?.runtime, 'nodejs22');
     assert.ok(Array.isArray(firebase.functions?.ignore));
-    assert.ok(firebase.functions.ignore.includes('node_modules'));
+    for (const required of ['node_modules', '**/*.test.js', 'scripts/**', 'coverage/**', 'test-results/**']) {
+        assert.ok(firebase.functions.ignore.includes(required), `Missing Functions ignore pattern: ${required}`);
+    }
     assert.equal(functionsPackage.engines?.node, '22');
     assert.equal(functionsPackage.main, 'index.js');
 });

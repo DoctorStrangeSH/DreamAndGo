@@ -1,8 +1,3 @@
-import { db } from '../config/firebase.js';
-import {
-    doc, updateDoc, getDoc, serverTimestamp
-} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
-
 // Все достижения в одном месте — легко добавлять новые
 export const ACHIEVEMENTS = {
     // Путешествия
@@ -129,10 +124,6 @@ export const ACHIEVEMENTS = {
 };
 
 export class AchievementsService {
-    constructor() {
-        this.db = db;
-    }
-
     // Получить все достижения пользователя
     async getUserAchievements() {
         return Array.isArray(window.app?.userData?.achievements) ? window.app.userData.achievements : [];

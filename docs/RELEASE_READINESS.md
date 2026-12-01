@@ -443,3 +443,14 @@
 - [x] Firestore Rules Emulator verifies anonymous/other-account/owner reads of public profile projections and rejects client create/update/delete.
 - [ ] These results are automated CI/Emulator evidence only. Real staging Firebase provisioning, staging dry-run, backup/read-back/restore, two-account staging acceptance and independent Rules review remain **NOT DONE**.
 - [ ] Production Firebase, production Rules and `main` were not changed. Release remains **NOT READY** pending real staging acceptance.
+
+
+## Firestore friends boundary CI passed; Chat V2 Rules test added — 2026-12-01
+
+- [x] Run [46613067033](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46613067033) passed on exact HEAD `0f22cebf3e96e2a2069f2f1347b13ddb0304d405`.
+- [x] Unit **230/230**, Chromium **4/4**, Firestore Emulator **32/32**, JavaScript syntax **121 files** passed.
+- [x] Firestore Rules Emulator confirms client reads/writes of friend relationships, incoming/outgoing requests and notifications are denied for owner and unrelated authenticated accounts; these records remain server-callable-only.
+- [x] Added the next Rules Emulator acceptance test for owner-only inbox summaries, participant-only chat/message reads, outsider denial and server-only chat/message writes.
+- [ ] Exact-HEAD CI for the new Chat V2 Rules test is pending.
+- [ ] Live staging Firebase, real two-account acceptance, App Check/HTTPS Callable transport verification, backup/restore rehearsal and independent Rules review remain **NOT DONE**.
+- [ ] Production and `main` remain unchanged. Release remains **NOT READY**.

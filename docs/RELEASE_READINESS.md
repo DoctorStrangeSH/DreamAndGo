@@ -429,3 +429,17 @@
 - Newest commit containing that Rules test: `94147c81f92474be932c2a83f5eff6a49f1ec5bd`. Exact-HEAD run: [46612490278](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46612490278), status was pending when recorded.
 - [ ] Both exact-HEAD CI runs must complete successfully before marking the migration recovery test or profile Rules test as verified.
 - [ ] Staging Firebase, real backup/restore, two-account staging acceptance and production Rules review remain **NOT DONE**. Release remains **NOT READY**.
+
+
+## Exact-HEAD CI passed — 2026-12-01
+
+- [x] Run [46612547578](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46612547578) completed successfully on exact HEAD `2e5a1b8ec5a7c497491aca4e2d10d69219618714`.
+- [x] Unit tests: **230/230 passed**.
+- [x] Real Chromium offline queue tests: **4/4 passed**.
+- [x] Auth + Firestore Emulator integration tests: **32/32 passed**, including the isolated partial username-backfill recovery scenario and public-profile projection Rules test.
+- [x] JavaScript syntax check: **121 files passed**.
+- [x] Dependency installation, Chromium setup/cache and all workflow cleanup steps passed.
+- [x] The partial backfill test now verifies one reservation remains missing before resume, then confirms the second reservation is created without changing the first.
+- [x] Firestore Rules Emulator verifies anonymous/other-account/owner reads of public profile projections and rejects client create/update/delete.
+- [ ] These results are automated CI/Emulator evidence only. Real staging Firebase provisioning, staging dry-run, backup/read-back/restore, two-account staging acceptance and independent Rules review remain **NOT DONE**.
+- [ ] Production Firebase, production Rules and `main` were not changed. Release remains **NOT READY** pending real staging acceptance.

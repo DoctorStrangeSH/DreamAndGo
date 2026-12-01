@@ -505,3 +505,11 @@
 - [ ] Next implementation dependency: migrate owner-scoped personal CRUD through validated callables; emit verified domain events server-side; then add idempotent daily task claims and bonus XP transactionally. Do not accept client-supplied action/progress as proof.
 - [ ] Functional owner CRUD, server-authoritative XP/achievements, staging two-account acceptance, backup/restore and independent Rules review remain **NOT DONE**.
 - [ ] Production Firebase, production Rules and `main` remain unchanged. Release remains **NOT READY**.
+
+
+## Bounded migration sequence published — 2026-12-01
+
+- [x] Added `docs/V1_PERSONAL_DATA_GAMIFICATION_MIGRATION.md` defining the finite V1.0 migration order for the five legacy personal collections, server-owned aggregate stats, daily tasks, XP, levels and achievements.
+- [x] The plan preserves current owner subcollection paths and existing data shapes where possible; it explicitly keeps legacy client Rules closed until each callable vertical slice is tested and the UI is switched.
+- [x] It defines concrete owner-isolation, validation, App Check, replay/idempotency, bonus reward and staging acceptance criteria.
+- [ ] Implementation of the five CRUD vertical slices and server-authoritative gamification remains **NOT DONE**. This document is a plan, not implementation evidence.

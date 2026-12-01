@@ -467,3 +467,12 @@ This pass inspected the integration-branch browser service implementations, not 
 - [x] The legacy personal collection guard verifies both individual document reads and collection queries are denied to owner, other account and anonymous clients; owner direct create/update/delete are denied.
 - [ ] XP/level/achievement direct-write regression test has now been added; exact-HEAD CI is pending.
 - [ ] Functional owner-scoped CRUD and server-verified progress/reward workflows remain **NOT DONE**; deny-by-default is a security guard, not functional acceptance.
+
+
+### XP, level and achievement client-write protection — CI verified — 2026-12-01
+
+- [x] Exact-HEAD run [46640549984](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46640549984) passed on `4368d1092e931116ed6bdd70a9990d5d2fbf6605`.
+- [x] Firestore Emulator suite: **37/37 passed**, including direct XP/level/achievement mutation denial.
+- [x] Unit: **230/230**; real Chromium: **4/4**; JavaScript syntax: **121 files**.
+- [x] Test verifies anonymous, owner and unrelated account cannot directly read the private user document; client writes to XP, level, achievements and user root are denied.
+- [ ] Server-authoritative XP calculation, task completion verification and exactly-once reward claims remain **NOT DONE**. Rules protection alone does not award rewards or verify actions.

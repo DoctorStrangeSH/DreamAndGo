@@ -246,7 +246,8 @@ class DreamAndGo {
 
     async onUserAction() {
         // Domain callables already emit trusted gamification events.
-        this.renderNavWidgets();
+        await this.loadUserData();
+        await this.renderNavWidgets();
     }
 
     updateHomeStats() {

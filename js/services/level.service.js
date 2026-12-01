@@ -1,4 +1,3 @@
-import { db } from '../config/firebase.js';
 import { doc, updateDoc, getDoc, increment } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 
 // Конфигурация уровней
@@ -41,10 +40,6 @@ export const LEVEL_CONFIG = {
 };
 
 export class LevelService {
-    constructor() {
-        this.db = db;
-    }
-
     // XP is server-owned. Kept only for backwards-compatible call sites.
     async addXP() {
         console.warn('XP начисляется только подтверждёнными серверными событиями.');

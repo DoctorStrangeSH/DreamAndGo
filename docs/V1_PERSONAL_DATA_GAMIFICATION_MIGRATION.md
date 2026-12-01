@@ -75,3 +75,20 @@ Do not open legacy collection rules during migration. After each vertical slice:
 ## Out of scope
 
 New social features, new task types, new XP economy, new achievement catalogue, redesigns, schema-wide rewrites, and speculative optimizations. Any such ideas go to a post-1.0 backlog.
+
+
+---
+
+## Implementation status — 2026-12-01
+
+The five personal collection migrations (P1) have passed exact-HEAD CI and Emulator coverage.
+
+P2 gamification implementation is now present on `integration/v1.0-reconciliation`:
+- Server-generated daily tasks and verified event progress.
+- Replay-safe domain event ledger.
+- Server-owned XP and level calculation.
+- Atomic task and daily bonus claims.
+- Server-owned achievement awards.
+- Callable-backed daily task UI.
+
+This is implementation status, not acceptance. Exact-HEAD CI, Emulator concurrency/replay tests, staging two-account acceptance and final Rules review must pass before P2 is marked DONE. No production deployment is authorized by this change.

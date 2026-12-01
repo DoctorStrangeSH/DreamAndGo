@@ -45,40 +45,15 @@ export class LevelService {
         this.db = db;
     }
 
-    async addXP(userId, action) {
-        const xp = LEVEL_CONFIG.XP_PER_ACTION[action] || 5;
-        
-        try {
-            const userRef = doc(this.db, 'users', userId);
-            await updateDoc(userRef, {
-                'stats.xp': increment(xp)
-            });
-            
-            // Проверяем новый уровень
-            const userDoc = await getDoc(userRef);
-            const userData = userDoc.data();
-            const totalXP = (userData.stats?.xp || 0) + xp;
-            const levelInfo = LEVEL_CONFIG.getLevelFromXP(totalXP);
-            
-            return {
-                xpGained: xp,
-                totalXP: totalXP,
-                level: levelInfo.level,
-                progress: levelInfo.progress,
-                leveledUp: false
-            };
-        } catch (error) {
-            console.error('Ошибка начисления XP:', error);
-            return null;
-        }
+    // XP is server-owned. Kept only for backwards-compatible call sites.
+    async addXP() {
+        console.warn('XP начисляется только подтверждёнными серверными событиями.');
+        return null;
     }
 
     async getUserLevel(userId) {
         try {
-            const userDoc = await getDoc(doc(this.db, 'users', userId));
-            if (!userDoc.exists()) return { level: 1, xp: 0, progress: 0 };
-            
-            const xp = userDoc.data().stats?.xp || 0;
+            const xp = window.app?.userData?.stats?.xp || 0;
             return {
                 xp: xp,
                 ...LEVEL_CONFIG.getLevelFromXP(xp)

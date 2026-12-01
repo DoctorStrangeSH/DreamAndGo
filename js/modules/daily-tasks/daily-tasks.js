@@ -66,7 +66,7 @@ export class DailyTasksWidget {
                 const xp = await this.dailyTasksService.claimTaskReward(window.app.currentUser.uid, taskId);
                 if (xp) {
                     window.app.ui.showToast(`+${xp} XP получено! ⭐`, 'success');
-                    window.app.awardXP('daily_login');
+                    window.app.renderNavWidgets();
                 }
             });
         });

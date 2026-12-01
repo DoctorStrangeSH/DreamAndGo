@@ -524,3 +524,23 @@
 - [ ] Exact-HEAD CI/Emulator result is pending; this substage is **NOT ACCEPTED** until it passes.
 - [ ] Direct client reads/writes remain denied. No Firestore Rules, production Firebase, deployment or `main` changes.
 - [ ] Remaining V1.0 work: staging two-account verification, migration of restaurants/movies/books/dreams, server-authoritative daily tasks/XP/achievements, backup/restore rehearsal and independent Rules review.
+
+
+## V1.0 substage 9.7.1 — Travels accepted by automated CI — 2026-12-01
+
+- [x] Exact-HEAD run [46649512320](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46649512320) passed on `c4ba347997929f782bddced0373039438c287410`.
+- [x] Unit **240/240**, Chromium **4/4**, Firestore Emulator **39/39**, JavaScript syntax passed.
+- [x] Travel owner CRUD, cross-account isolation, forged UID rejection and server-maintained travel counters passed Emulator tests.
+- [x] Travel delete UI now surfaces server failures and refreshes only after a successful delete.
+- [ ] Live staging callable/App Check transport, two-account staging acceptance, and manual UI acceptance remain **NOT DONE**. Technical CI acceptance is complete; real staging acceptance is not.
+
+## V1.0 substage 9.7.2 — Restaurants callable vertical slice added — 2026-12-01
+
+- [x] Added owner-scoped list/get/create/update/delete callable endpoints with Auth-derived UID and App Check in `europe-west3`.
+- [x] Added strict field validation, server timestamps and server-owned restaurant aggregate stats.
+- [x] Switched `RestaurantService` to callable APIs without changing its public method signatures.
+- [x] Added unit, client adapter, callable contract and Firestore Emulator owner-isolation tests; registered the unit tests in root CI.
+- [x] Fixed false-success feedback in the restaurant delete UI.
+- [ ] Exact-HEAD CI and Emulator results are pending; restaurants are **NOT ACCEPTED** yet.
+- [ ] Remaining V1.0 blockers: restaurants CI acceptance; movies/books/dreams migration; server-authoritative tasks/XP/levels/achievements; live staging two-account tests; backup/restore rehearsal; independent Rules review.
+- [ ] Production Firebase, production Rules and `main` remain unchanged. No deployment performed. Release remains **NOT READY**.

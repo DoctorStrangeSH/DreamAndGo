@@ -402,3 +402,11 @@ This pass inspected the integration-branch browser service implementations, not 
 - [x] Verified clients cannot create, update or delete `publicProfiles/{uid}`; writes remain server-managed.
 - [x] Exact-HEAD CI run [46612547578](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46612547578) passed on `2e5a1b8ec5a7c497491aca4e2d10d69219618714`; Firestore Emulator suite **32/32** passed.
 - [ ] Live two-account staging acceptance and deployed Rules verification remain **NOT DONE**; no production Rules were changed.
+
+
+### Friends, requests and notifications — client access boundary — 2026-12-01
+
+- [x] Added Rules Emulator coverage for `users/{uid}/friends`, `friendRequests`, `sentRequests` and `notifications`.
+- [x] The test seeds representative documents with Rules disabled, then verifies both the owner and another authenticated account cannot read them directly; client writes/deletes are also denied.
+- [ ] Exact-HEAD CI for this new test is pending.
+- [ ] Friends/requests/notifications remain accessed through authenticated, App-Check-protected callables; live two-account staging acceptance is still required.

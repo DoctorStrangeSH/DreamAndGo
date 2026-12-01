@@ -53,7 +53,7 @@ test('Firestore Emulator movie CRUD is owner-scoped and keeps stats server-owned
     const updated = await endpoints.getMyMovieV1({ auth: { uid: owner }, data: { movieId: created.id } });
     assert.equal(updated.movie.status, 'watched');
     assert.deepEqual((await db.collection('users').doc(owner).get()).get('stats'), {
-        xp: 75, movies: 1, moviesWatched: 1, moviesToWatch: 0
+        xp: 95, level: 1, movies: 1, moviesWatched: 1, moviesToWatch: 0
     });
     assert.deepEqual((await db.collection('users').doc(other).get()).get('stats'), { xp: 20, movies: 0 });
     await endpoints.deleteMyMovieV1({ auth: { uid: owner }, data: { movieId: created.id } });

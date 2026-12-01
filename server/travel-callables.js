@@ -192,6 +192,12 @@ export function createTravelCallables({ onCall, HttpsError, getFirestore, FieldV
             const snapshot = await reference.get();
             if (!snapshot.exists) throw new HttpsError('not-found', 'Путешествие не найдено');
             await reference.update({ ...updates, updatedAt: FieldValue.serverTimestamp() });
+        if (Number(updates.rating) > 0 && !(Number(snap.get('rating')) > 0)) {
+            await recordVerifiedGamificationEvent(db(), uid, 'rate', `travel_rating_${id}`, FieldValue);
+        }
+        if (typeof updates.review === 'string' && updates.review.trim() && !(typeof snap.get('review') === 'string' && snap.get('review').trim())) {
+            await recordVerifiedGamificationEvent(db(), uid, 'review', `travel_review_${id}`, FieldValue);
+        }
             await refreshTravelStats(db(), uid);
             return { success: true };
         } catch (error) {

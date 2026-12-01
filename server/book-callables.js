@@ -115,6 +115,12 @@ export function createBookCallables({ onCall, HttpsError, getFirestore, FieldVal
         const snap = await ref.get();
         if (!snap.exists) throw new HttpsError('not-found', 'Книга не найдена');
         await ref.update({ ...updates, updatedAt: FieldValue.serverTimestamp() });
+        if (Number(updates.userRating) > 0 && !(Number(snap.get('userRating')) > 0)) {
+            await recordVerifiedGamificationEvent(getFirestore(), uid, 'rate', `book_rating_${id}`, FieldValue);
+        }
+        if (typeof updates.review === 'string' && updates.review.trim() && !(typeof snap.get('review') === 'string' && snap.get('review').trim())) {
+            await recordVerifiedGamificationEvent(getFirestore(), uid, 'review', `book_review_${id}`, FieldValue);
+        }
         await refreshStats(getFirestore(), uid);
         return { success: true };
     });

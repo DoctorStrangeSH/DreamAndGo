@@ -531,3 +531,15 @@ This pass inspected the integration-branch browser service implementations, not 
 - [x] Added book callable unit tests to root CI and fixed delete UI false-success feedback.
 - [ ] Exact-HEAD CI and Emulator execution pending. Books are **NOT ACCEPTED** until the workflow passes.
 - [ ] Staging two-account callable/App Check acceptance remains **NOT DONE**.
+
+
+### Dreams — callable migration implemented; exact-HEAD CI pending — 2026-12-01
+
+- [x] Added five owner-scoped callable endpoints in `server/dream-callables.js`; Auth-derived UID and App Check enforced in `europe-west3`.
+- [x] Added strict validation for title, category, status, description, progress, deadline, step items and publication flag.
+- [x] Server generates timestamps and recomputes dream aggregate stats while preserving unrelated profile stats.
+- [x] Replaced personal Firestore CRUD in `DreamsService` with callable adapter; preserved public service signatures.
+- [x] Added client adapter, callable validation, export/App Check contract and Firestore Emulator owner CRUD/isolation tests.
+- [x] Added dream callable unit tests to root CI and fixed delete UI false-success feedback.
+- [ ] Exact-HEAD CI and Emulator execution pending. Dreams are **NOT ACCEPTED** until the workflow passes.
+- [ ] Staging two-account callable/App Check acceptance remains **NOT DONE**.

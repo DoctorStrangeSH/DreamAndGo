@@ -76,6 +76,7 @@ export class DailyTasksWidget {
             const xp = await this.dailyTasksService.claimBonusReward(window.app.currentUser.uid);
             if (xp) {
                 window.app.ui.showToast(`🎁 Бонус +${xp} XP!`, 'success');
+                window.app.renderNavWidgets();
             }
         });
     }

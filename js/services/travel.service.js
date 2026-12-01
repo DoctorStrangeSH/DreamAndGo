@@ -27,8 +27,9 @@ export class TravelService {
         });
     }
 
-    async getTravels(_userId, filters = {}) {
-        const cacheKey = JSON.stringify(filters || {});
+    async getTravels(userId, filters = {}) {
+        // UID scopes only the in-memory cache; the server always derives identity from Auth.
+        const cacheKey = `${userId || 'current'}_${JSON.stringify(filters || {})}`;
         const cached = this.cache.get(cacheKey);
         if (cached && Date.now() - cached.timestamp < 30000) return cached.data;
         try {

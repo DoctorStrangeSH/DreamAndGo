@@ -106,14 +106,16 @@ async function refreshTravelStats(db, uid) {
     const travels = await db.collection('users').doc(uid).collection('travels').get();
     let planned = 0;
     let visited = 0;
+    let total = 0;
     for (const snapshot of travels.docs) {
         if (snapshot.id === '_init') continue;
+        total += 1;
         const status = snapshot.get('status');
         if (status === 'planned') planned += 1;
         if (status === 'visited') visited += 1;
     }
     await db.collection('users').doc(uid).set({
-        stats: { travels: planned + visited, travelsPlanned: planned, travelsVisited: visited }
+        stats: { travels: total, travelsPlanned: planned, travelsVisited: visited }
     }, { merge: true });
 }
 

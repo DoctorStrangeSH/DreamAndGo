@@ -458,3 +458,12 @@ This pass inspected the integration-branch browser service implementations, not 
 - [x] Test asserts owner direct create/update/delete are denied; this intentionally preserves the current safe deny-by-default posture.
 - [ ] Exact-HEAD CI for this regression guard is pending.
 - [ ] These collections are not accepted as functional owner CRUD yet; migrate their browser services to validated owner-scoped APIs, then add positive owner and negative cross-account Rules/API tests before any Rules expansion.
+
+
+### Legacy personal collections — deny-by-default regression guard CI passed — 2026-12-01
+
+- [x] Exact-HEAD run [46632835739](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46632835739) passed on `30a7ea602627a21c9bb054e7e51d09d8163da7d1`.
+- [x] Firestore Emulator suite: **36/36 passed**; Unit: **230/230**; Chromium: **4/4**; JavaScript syntax: **121 files**.
+- [x] The legacy personal collection guard verifies both individual document reads and collection queries are denied to owner, other account and anonymous clients; owner direct create/update/delete are denied.
+- [ ] XP/level/achievement direct-write regression test has now been added; exact-HEAD CI is pending.
+- [ ] Functional owner-scoped CRUD and server-verified progress/reward workflows remain **NOT DONE**; deny-by-default is a security guard, not functional acceptance.

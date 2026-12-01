@@ -1,0 +1,6 @@
+import test from'node:test';import assert from'node:assert/strict';import{createGamificationCallables}from'./gamification-callables.js';
+class TestHttpsError extends Error{constructor(code,message){super(message);this.code=code;}}
+function setup(){const regs=[];const endpoints=createGamificationCallables({onCall(options,handler){regs.push({options,handler});return handler;},HttpsError:TestHttpsError,getFirestore(){throw new Error('Invalid request must not access database');},FieldValue:{serverTimestamp:()=> 'SERVER_TIMESTAMP'}});return{regs,endpoints};}
+test('gamification callables enforce App Check and europe-west3',()=>{const{regs}=setup();assert.equal(regs.length,3);assert.ok(regs.every(x=>x.options.region==='europe-west3'&&x.options.enforceAppCheck===true));});
+test('gamification endpoints reject unauthenticated callers',async()=>{const{endpoints}=setup();for(const endpoint of Object.values(endpoints))await assert.rejects(endpoint({data:{}}),e=>e.code==='unauthenticated');});
+test('task claim validates known task identifiers before touching storage',async()=>{const{endpoints}=setup();await assert.rejects(endpoints.claimMyDailyTaskV1({auth:{uid:'owner'},data:{taskId:'forged_task'}}),e=>e.code==='invalid-argument');});

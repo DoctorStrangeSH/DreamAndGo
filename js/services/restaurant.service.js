@@ -1,131 +1,55 @@
-import { db } from '../config/firebase.js';
-import { 
-    collection, doc, addDoc, getDocs, getDoc, updateDoc, deleteDoc,
-    query, orderBy, serverTimestamp, where
-} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+import { app, appCheck } from '../config/firebase.js';
+import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-functions.js';
+import { RestaurantCallableClient } from '../core/restaurant-callable-client.js';
 
+function isRestaurantBackendReady() {
+    return document.querySelector('meta[name="firebase-functions-backend-ready"]')?.content?.trim().toLowerCase() === 'true';
+}
+function deserializeRestaurant(item) {
+    return { ...item, createdAt: item.createdAt ? new Date(item.createdAt) : new Date(), updatedAt: item.updatedAt ? new Date(item.updatedAt) : null };
+}
 export class RestaurantService {
     constructor() {
-        this.db = db;
+        this.cache = new Map();
+        this.client = new RestaurantCallableClient({
+            firebaseApp: app, check: appCheck, backendReady: isRestaurantBackendReady(),
+            functionsFactory: getFunctions, callableFactory: httpsCallable
+        });
     }
-
     async getRestaurants(userId, filters = {}) {
+        const key = `${userId || 'current'}_${JSON.stringify(filters || {})}`;
+        const cached = this.cache.get(key);
+        if (cached && Date.now() - cached.timestamp < 30000) return cached.data;
         try {
-            const restaurantsRef = collection(this.db, 'users', userId, 'restaurants');
-            let q = query(restaurantsRef, orderBy('createdAt', 'desc'));
-
-            if (filters.cuisine && filters.cuisine !== 'all') {
-                q = query(q, where('cuisine', '==', filters.cuisine));
-            }
-            if (filters.status && filters.status !== 'all') {
-                q = query(q, where('status', '==', filters.status));
-            }
-
-            const snapshot = await getDocs(q);
-            const restaurants = [];
-
-            snapshot.forEach(doc => {
-                if (doc.id !== '_init') {
-                    const data = doc.data();
-                    restaurants.push({
-                        id: doc.id,
-                        ...data,
-                        createdAt: data.createdAt?.toDate?.() || new Date()
-                    });
-                }
-            });
-
-            if (filters.rating && filters.rating > 0) {
-                return restaurants.filter(r => r.userRating >= filters.rating);
-            }
-
+            const restaurants = (await this.client.list(filters)).map(deserializeRestaurant);
+            this.cache.set(key, { data: restaurants, timestamp: Date.now() });
             return restaurants;
         } catch (error) {
             console.error('Ошибка загрузки ресторанов:', error);
             return [];
         }
     }
-
-    async addRestaurant(userId, data) {
+    async addRestaurant(_userId, data) {
         try {
-            const restaurantsRef = collection(this.db, 'users', userId, 'restaurants');
-            const newRestaurant = {
-                ...data,
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp(),
-                photos: data.photos || [],
-                userRating: data.userRating || 0,
-                visitDate: data.visitDate || null,
-                notes: data.notes || '',
-                favoriteDishes: data.favoriteDishes || [],
-                isPublic: data.isPublic !== false
-            };
-
-            const docRef = await addDoc(restaurantsRef, newRestaurant);
-            await this.updateUserStats(userId);
-
-            return { success: true, id: docRef.id };
+            const result = await this.client.create(data); this.clearCache();
+            return { success: true, id: result.id };
         } catch (error) {
             console.error('Ошибка добавления ресторана:', error);
             return { success: false, error: error.message };
         }
     }
-
-    async updateRestaurant(userId, restaurantId, updates) {
-        try {
-            const restaurantRef = doc(this.db, 'users', userId, 'restaurants', restaurantId);
-            await updateDoc(restaurantRef, {
-                ...updates,
-                updatedAt: serverTimestamp()
-            });
-            await this.updateUserStats(userId);
-            return { success: true };
-        } catch (error) {
-            console.error('Ошибка обновления ресторана:', error);
-            return { success: false, error: error.message };
-        }
+    async updateRestaurant(_userId, id, updates) {
+        try { await this.client.update(id, updates); this.clearCache(); return { success: true }; }
+        catch (error) { console.error('Ошибка обновления ресторана:', error); return { success: false, error: error.message }; }
     }
-
-    async deleteRestaurant(userId, restaurantId) {
-        try {
-            const restaurantRef = doc(this.db, 'users', userId, 'restaurants', restaurantId);
-            await deleteDoc(restaurantRef);
-            await this.updateUserStats(userId);
-            return { success: true };
-        } catch (error) {
-            console.error('Ошибка удаления ресторана:', error);
-            return { success: false, error: error.message };
-        }
+    async deleteRestaurant(_userId, id) {
+        try { await this.client.remove(id); this.clearCache(); return { success: true }; }
+        catch (error) { console.error('Ошибка удаления ресторана:', error); return { success: false, error: error.message }; }
     }
-
-    async getRestaurant(userId, restaurantId) {
-        try {
-            const restaurantRef = doc(this.db, 'users', userId, 'restaurants', restaurantId);
-            const restaurantDoc = await getDoc(restaurantRef);
-            if (restaurantDoc.exists()) {
-                return { id: restaurantDoc.id, ...restaurantDoc.data() };
-            }
-            return null;
-        } catch (error) {
-            console.error('Ошибка загрузки ресторана:', error);
-            return null;
-        }
+    async getRestaurant(_userId, id) {
+        try { return deserializeRestaurant(await this.client.get(id)); }
+        catch (error) { console.error('Ошибка загрузки ресторана:', error); return null; }
     }
-
-    async updateUserStats(userId) {
-        try {
-            const restaurants = await this.getRestaurants(userId);
-            const visited = restaurants.filter(r => r.status === 'visited').length;
-            const wantToVisit = restaurants.filter(r => r.status === 'want_to_visit').length;
-
-            const userRef = doc(this.db, 'users', userId);
-            await updateDoc(userRef, {
-                'stats.restaurants': restaurants.length,
-                'stats.restaurantsVisited': visited,
-                'stats.restaurantsWantToVisit': wantToVisit
-            });
-        } catch (error) {
-            console.error('Ошибка обновления статистики:', error);
-        }
-    }
+    async updateUserStats() { return true; }
+    clearCache() { this.cache.clear(); }
 }

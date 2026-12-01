@@ -1,133 +1,50 @@
-import { db } from '../config/firebase.js';
-import { 
-    collection, doc, addDoc, getDocs, getDoc, updateDoc, deleteDoc,
-    query, orderBy, serverTimestamp, where
-} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+import { app, appCheck } from '../config/firebase.js';
+import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-functions.js';
+import { BookCallableClient } from '../core/book-callable-client.js';
 
+function deserializeBook(book) {
+    return { ...book, createdAt: book.createdAt ? new Date(book.createdAt) : new Date(), updatedAt: book.updatedAt ? new Date(book.updatedAt) : null };
+}
 export class BookService {
     constructor() {
-        this.db = db;
+        this.cache = new Map();
+        this.client = new BookCallableClient({
+            firebaseApp: app, check: appCheck,
+            backendReady: document.querySelector('meta[name="firebase-functions-backend-ready"]')?.content?.trim().toLowerCase() === 'true',
+            functionsFactory: getFunctions, callableFactory: httpsCallable
+        });
     }
-
     async getBooks(userId, filters = {}) {
+        const key = `${userId || 'current'}_${JSON.stringify(filters || {})}`;
+        const cached = this.cache.get(key);
+        if (cached && Date.now() - cached.timestamp < 30000) return cached.data;
         try {
-            const booksRef = collection(this.db, 'users', userId, 'books');
-            let q = query(booksRef, orderBy('createdAt', 'desc'));
-
-            if (filters.status && filters.status !== 'all') {
-                q = query(q, where('status', '==', filters.status));
-            }
-
-            const snapshot = await getDocs(q);
-            const books = [];
-
-            snapshot.forEach(doc => {
-                if (doc.id !== '_init') {
-                    const data = doc.data();
-                    books.push({
-                        id: doc.id,
-                        ...data,
-                        createdAt: data.createdAt?.toDate?.() || new Date()
-                    });
-                }
-            });
-
-            if (filters.genre && filters.genre !== 'all') {
-                return books.filter(b => b.genres?.includes(filters.genre));
-            }
-
-            if (filters.rating && filters.rating > 0) {
-                return books.filter(b => b.userRating >= filters.rating);
-            }
-
+            const books = (await this.client.list(filters)).map(deserializeBook);
+            this.cache.set(key, { data: books, timestamp: Date.now() });
             return books;
         } catch (error) {
             console.error('Ошибка загрузки книг:', error);
             return [];
         }
     }
-
-    async addBook(userId, data) {
+    async addBook(_userId, data) {
         try {
-            const booksRef = collection(this.db, 'users', userId, 'books');
-            const newBook = {
-                ...data,
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp(),
-                userRating: data.userRating || 0,
-                review: data.review || '',
-                notes: data.notes || '',
-                quotes: data.quotes || [],
-                isPublic: data.isPublic !== false
-            };
-
-            const docRef = await addDoc(booksRef, newBook);
-            await this.updateUserStats(userId);
-
-            return { success: true, id: docRef.id };
-        } catch (error) {
-            console.error('Ошибка добавления книги:', error);
-            return { success: false, error: error.message };
-        }
+            const result = await this.client.create({ ...data, userRating: data.userRating || 0, review: data.review || '', notes: data.notes || '', quotes: data.quotes || [], isPublic: data.isPublic !== false });
+            this.cache.clear();
+            return { success: true, id: result.id };
+        } catch (error) { console.error('Ошибка добавления книги:', error); return { success: false, error: error.message }; }
     }
-
-    async updateBook(userId, bookId, updates) {
-        try {
-            const bookRef = doc(this.db, 'users', userId, 'books', bookId);
-            await updateDoc(bookRef, {
-                ...updates,
-                updatedAt: serverTimestamp()
-            });
-            await this.updateUserStats(userId);
-            return { success: true };
-        } catch (error) {
-            console.error('Ошибка обновления книги:', error);
-            return { success: false, error: error.message };
-        }
+    async updateBook(_userId, bookId, updates) {
+        try { await this.client.update(bookId, updates); this.cache.clear(); return { success: true }; }
+        catch (error) { console.error('Ошибка обновления книги:', error); return { success: false, error: error.message }; }
     }
-
-    async deleteBook(userId, bookId) {
-        try {
-            const bookRef = doc(this.db, 'users', userId, 'books', bookId);
-            await deleteDoc(bookRef);
-            await this.updateUserStats(userId);
-            return { success: true };
-        } catch (error) {
-            console.error('Ошибка удаления книги:', error);
-            return { success: false, error: error.message };
-        }
+    async deleteBook(_userId, bookId) {
+        try { await this.client.remove(bookId); this.cache.clear(); return { success: true }; }
+        catch (error) { console.error('Ошибка удаления книги:', error); return { success: false, error: error.message }; }
     }
-
-    async getBook(userId, bookId) {
-        try {
-            const bookRef = doc(this.db, 'users', userId, 'books', bookId);
-            const bookDoc = await getDoc(bookRef);
-            if (bookDoc.exists()) {
-                return { id: bookDoc.id, ...bookDoc.data() };
-            }
-            return null;
-        } catch (error) {
-            console.error('Ошибка загрузки книги:', error);
-            return null;
-        }
+    async getBook(_userId, bookId) {
+        try { return deserializeBook(await this.client.get(bookId)); }
+        catch (error) { console.error('Ошибка загрузки книги:', error); return null; }
     }
-
-    async updateUserStats(userId) {
-        try {
-            const books = await this.getBooks(userId);
-            const reading = books.filter(b => b.status === 'reading').length;
-            const read = books.filter(b => b.status === 'read').length;
-            const wantToRead = books.filter(b => b.status === 'want_to_read').length;
-
-            const userRef = doc(this.db, 'users', userId);
-            await updateDoc(userRef, {
-                'stats.books': books.length,
-                'stats.booksRead': read,
-                'stats.booksReading': reading,
-                'stats.booksWantToRead': wantToRead
-            });
-        } catch (error) {
-            console.error('Ошибка обновления статистики:', error);
-        }
-    }
+    async updateUserStats() { return true; }
 }

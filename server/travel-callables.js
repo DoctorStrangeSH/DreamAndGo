@@ -195,9 +195,6 @@ export function createTravelCallables({ onCall, HttpsError, getFirestore, FieldV
         if (Number(updates.rating) > 0 && !(Number(snapshot.get('rating')) > 0)) {
             await recordVerifiedGamificationEvent(db(), uid, 'rate', `travel_rating_${travelId}`, FieldValue);
         }
-        if (typeof updates.review === 'string' && updates.review.trim() && !(typeof snap.get('review') === 'string' && snap.get('review').trim())) {
-            await recordVerifiedGamificationEvent(db(), uid, 'review', `travel_review_${id}`, FieldValue);
-        }
             await refreshTravelStats(db(), uid);
             return { success: true };
         } catch (error) {

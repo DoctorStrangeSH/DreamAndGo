@@ -1,5 +1,3 @@
-import { doc, updateDoc, getDoc, increment } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
-
 // Конфигурация уровней
 export const LEVEL_CONFIG = {
     XP_PER_ACTION: {

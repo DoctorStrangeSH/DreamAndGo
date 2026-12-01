@@ -584,3 +584,23 @@
 - [ ] Exact-HEAD CI and Emulator result are pending; books are **NOT ACCEPTED**.
 - [ ] Remaining V1.0 blockers: books CI acceptance; dreams migration; server-authoritative daily tasks/XP/levels/achievements; live staging two-account acceptance; backup/restore rehearsal; independent Rules review.
 - [ ] Production Firebase, production Rules and `main` remain unchanged. No deployment performed. Release remains **NOT READY**.
+
+
+## V1.0 substage 9.7.4 — Books accepted by automated CI — 2026-12-01
+
+- [x] Exact-HEAD run [46661220009](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46661220009) passed on `c09779c196ee67fe49191aa16460b2642369cb55`.
+- [x] Unit, Chromium browser, Firestore Emulator and JavaScript syntax checks all passed on the same SHA.
+- [x] Book owner CRUD, cross-account isolation, forged UID/invalid field rejection and server-maintained counters passed in Emulator.
+- [ ] Live staging callable/App Check transport, two-account staging acceptance and manual UI acceptance remain **NOT DONE**.
+
+## V1.0 substage 9.7.5 — Dreams callable vertical slice added — 2026-12-01
+
+- [x] Added owner-scoped list/get/create/update/delete callable endpoints with Auth-derived UID and App Check in `europe-west3`.
+- [x] Added strict validation for dream metadata, status, progress, deadlines, step items and allowed fields.
+- [x] Server timestamps and server-owned aggregate dream counters are implemented.
+- [x] Switched `DreamsService` personal collection CRUD to callable APIs without changing its public methods.
+- [x] Added client adapter, callable validation, export/App Check contract and Firestore Emulator owner-isolation tests; registered unit tests in CI.
+- [x] Fixed dream delete UI to surface server errors rather than false success.
+- [ ] Exact-HEAD CI and Emulator result are pending; dreams are **NOT ACCEPTED**.
+- [ ] Remaining V1.0 blockers: dreams CI acceptance; server-authoritative daily tasks/XP/levels/achievements; live staging two-account acceptance; backup/restore rehearsal; independent Rules review.
+- [ ] Production Firebase, production Rules and `main` remain unchanged. No deployment performed. Release remains **NOT READY**.

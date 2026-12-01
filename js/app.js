@@ -239,18 +239,14 @@ class DreamAndGo {
         } catch (error) { console.error('Ошибка проверки достижений:', error); }
     }
 
-    async awardXP(action) {
-        if (!this.currentUser) return;
-        try {
-            const result = await this.levelService.addXP(this.currentUser.uid, action);
-            if (result) this.renderNavWidgets();
-            return result;
-        } catch (error) { return null; }
+    async awardXP() {
+        console.warn('XP начисляется сервером после подтверждённых действий или получения награды.');
+        return null;
     }
 
-    async onUserAction(action) {
-        await this.awardXP(action);
-        try { await this.dailyTasksService?.updateTaskProgress(this.currentUser.uid, action); } catch (e) { }
+    async onUserAction() {
+        // Domain callables already emit trusted gamification events.
+        this.renderNavWidgets();
     }
 
     updateHomeStats() {

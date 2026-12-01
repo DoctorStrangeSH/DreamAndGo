@@ -494,3 +494,14 @@
 - [ ] V1.0 blocker: replace client-authoritative action/progress/reward handling with authenticated, App-Check-protected server operations. Server must verify the underlying event, atomically claim reward and grant XP exactly once, and award the 150 XP bonus exactly once. Do not trust a client-supplied action or progress value.
 - [ ] Migrate personal CRUD for travels, restaurants, movies, books and dreams to owner-scoped server APIs; then add positive owner CRUD and negative cross-account tests before expanding any Rules.
 - [ ] Production Firebase, production Rules and `main` remain unchanged. Release remains **NOT READY**.
+
+
+## XP/level/achievement direct-write protection CI passed — 2026-12-01
+
+- [x] Exact-HEAD run [46640549984](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46640549984) passed on `4368d1092e931116ed6bdd70a9990d5d2fbf6605`.
+- [x] Unit **230/230**, Chromium **4/4**, Firestore Emulator **37/37**, JavaScript syntax **121 files** passed.
+- [x] Rules Emulator confirms private user reads are denied to anonymous, owner and unrelated clients; direct XP, level, achievements and user-root writes are denied.
+- [ ] The test does not constitute a server-side gamification implementation. Existing `onUserAction(action)`, `LevelService.addXP`, `DailyTasksService.claimTaskReward` and `claimBonusReward` still use client-authoritative paths.
+- [ ] Next implementation dependency: migrate owner-scoped personal CRUD through validated callables; emit verified domain events server-side; then add idempotent daily task claims and bonus XP transactionally. Do not accept client-supplied action/progress as proof.
+- [ ] Functional owner CRUD, server-authoritative XP/achievements, staging two-account acceptance, backup/restore and independent Rules review remain **NOT DONE**.
+- [ ] Production Firebase, production Rules and `main` remain unchanged. Release remains **NOT READY**.

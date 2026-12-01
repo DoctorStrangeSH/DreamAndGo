@@ -564,3 +564,23 @@
 - [ ] Exact-HEAD CI and Emulator result are pending; movies are **NOT ACCEPTED**.
 - [ ] Remaining V1.0 blockers: movies CI acceptance; books and dreams migration; server-authoritative daily tasks/XP/levels/achievements; live staging two-account acceptance; backup/restore rehearsal; independent Rules review.
 - [ ] Production Firebase, production Rules and `main` remain unchanged. No deployment performed. Release remains **NOT READY**.
+
+
+## V1.0 substage 9.7.3 — Movies accepted by automated CI — 2026-12-01
+
+- [x] Exact-HEAD run [46659464262](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46659464262) passed on `aa285adcb2ec490ce236ffab5eac648d1b441213`.
+- [x] Unit, Chromium browser, Firestore Emulator and JavaScript syntax checks all passed on the same SHA.
+- [x] Movie owner CRUD, cross-account isolation, forged UID/invalid field rejection and server-maintained counters passed in Emulator.
+- [ ] Live staging callable/App Check transport, two-account staging acceptance and manual UI acceptance remain **NOT DONE**.
+
+## V1.0 substage 9.7.4 — Books callable vertical slice added — 2026-12-01
+
+- [x] Added owner-scoped list/get/create/update/delete callable endpoints with Auth-derived UID and App Check in `europe-west3`.
+- [x] Added strict validation for book metadata, statuses, genres, year, page progress, ratings, quotes and allowed fields.
+- [x] Server timestamps and server-owned aggregate book counters are implemented.
+- [x] Switched `BookService` personal collection CRUD to callable APIs without changing its public methods.
+- [x] Added client adapter, callable validation, export/App Check contract and Firestore Emulator owner-isolation tests; registered unit tests in CI.
+- [x] Fixed book delete UI to surface server errors rather than false success.
+- [ ] Exact-HEAD CI and Emulator result are pending; books are **NOT ACCEPTED**.
+- [ ] Remaining V1.0 blockers: books CI acceptance; dreams migration; server-authoritative daily tasks/XP/levels/achievements; live staging two-account acceptance; backup/restore rehearsal; independent Rules review.
+- [ ] Production Firebase, production Rules and `main` remain unchanged. No deployment performed. Release remains **NOT READY**.

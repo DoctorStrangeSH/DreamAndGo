@@ -82,11 +82,16 @@ function validateTravelInput(data, HttpsError, { partial = false } = {}) {
 
 function serializeTravel(snapshot) {
     const data = snapshot.data();
+    const toIso = value => {
+        if (value?.toDate) return value.toDate().toISOString();
+        if (value instanceof Date) return value.toISOString();
+        return value ?? null;
+    };
     return {
         id: snapshot.id,
         ...data,
-        createdAt: data.createdAt?.toDate?.() || data.createdAt || new Date(),
-        updatedAt: data.updatedAt?.toDate?.() || data.updatedAt || null
+        createdAt: toIso(data.createdAt) || new Date().toISOString(),
+        updatedAt: toIso(data.updatedAt)
     };
 }
 

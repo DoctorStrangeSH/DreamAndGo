@@ -55,6 +55,34 @@ test('authenticated owner and unrelated accounts are denied under the current de
     await assertFails(deleteDoc(doc(otherDb, 'users/user-a')));
 });
 
+test('public profile projections are readable by visitors but remain server-write-only', { skip: !available }, async () => {
+    await environment.withSecurityRulesDisabled(async context => {
+        await setDoc(doc(context.firestore(), 'publicProfiles/user-a'), {
+            uid: 'user-a',
+            username: 'dreamer',
+            displayName: 'Dreamer',
+            bio: 'A public introduction',
+            location: 'Berlin'
+        });
+    });
+
+    const visitorDb = environment.unauthenticatedContext().firestore();
+    const otherDb = environment.authenticatedContext('user-b').firestore();
+    const ownerDb = environment.authenticatedContext('user-a').firestore();
+    const publicRef = doc(visitorDb, 'publicProfiles/user-a');
+    const snapshot = await getDoc(publicRef);
+
+    await assertSucceeds(getDoc(doc(otherDb, 'publicProfiles/user-a')));
+    await assertSucceeds(getDoc(doc(ownerDb, 'publicProfiles/user-a')));
+    assert.equal(snapshot.get('username'), 'dreamer');
+    assert.equal(snapshot.get('displayName'), 'Dreamer');
+    assert.equal(snapshot.get('email'), undefined);
+
+    await assertFails(setDoc(doc(visitorDb, 'publicProfiles/user-a'), { username: 'attacker' }));
+    await assertFails(updateDoc(doc(otherDb, 'publicProfiles/user-a'), { displayName: 'Hijacked' }));
+    await assertFails(deleteDoc(doc(ownerDb, 'publicProfiles/user-a')));
+});
+
 test('trusted Admin SDK test context bypasses client rules for server-managed records', { skip: !available }, async () => {
     await environment.withSecurityRulesDisabled(async context => {
         const reference = doc(context.firestore(), 'usernameReservations/server-owned');

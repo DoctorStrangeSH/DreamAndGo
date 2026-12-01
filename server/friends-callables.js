@@ -73,7 +73,7 @@ function createFriendCallables({ onCall, HttpsError, getFirestore, FieldValue })
         const notificationRef = targetRef.collection('notifications').doc();
 
         try {
-            const result = await db.runTransaction(async transaction => {
+            return await db.runTransaction(async transaction => {
                 const [actor, target, incoming, outgoing, actorFriend, targetFriend] = await Promise.all([
                     transaction.get(actorRef),
                     transaction.get(targetRef),
@@ -136,7 +136,7 @@ function createFriendCallables({ onCall, HttpsError, getFirestore, FieldValue })
         const notificationRef = targetRef.collection('notifications').doc();
 
         try {
-            return await db.runTransaction(async transaction => {
+            const result = await db.runTransaction(async transaction => {
                 const [actor, target, incoming, outgoing, actorFriend, targetFriend] = await Promise.all([
                     transaction.get(actorRef),
                     transaction.get(targetRef),

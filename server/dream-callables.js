@@ -1,5 +1,4 @@
 import { recordVerifiedGamificationEvent } from './gamification-callables.js';
-import { recordVerifiedGamificationEvent } from './gamification-callables.js';
 const REGION='europe-west3';
 const STATUSES=new Set(['dreaming','in_progress','completed']);
 const FIELDS=new Set(['title','category','status','description','progress','deadline','steps','isPublic']);

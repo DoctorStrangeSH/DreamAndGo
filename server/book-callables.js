@@ -1,3 +1,4 @@
+import { recordVerifiedGamificationEvent } from './gamification-callables.js';
 const REGION = 'europe-west3';
 const STATUSES = new Set(['read', 'reading', 'want_to_read']);
 const FIELDS = new Set(['title', 'author', 'status', 'genres', 'year', 'totalPages', 'currentPage', 'userRating', 'review', 'notes', 'quotes', 'isPublic']);
@@ -101,6 +102,7 @@ export function createBookCallables({ onCall, HttpsError, getFirestore, FieldVal
         const now = FieldValue.serverTimestamp();
         await ref.create({ ...input, createdAt: now, updatedAt: now });
         await refreshStats(getFirestore(), uid);
+        await recordVerifiedGamificationEvent(getFirestore(), uid, 'add_book', `book_${ref.id}`, FieldValue);
         return { success: true, id: ref.id };
     });
     const updateMyBookV1 = onCall(options, async request => {

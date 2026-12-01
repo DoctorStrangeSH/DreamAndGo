@@ -20,7 +20,7 @@ test('Firestore Emulator book CRUD is owner-scoped and stats remain server-owned
  await assert.rejects(endpoints.getMyBookV1({auth:{uid:other},data:{bookId:created.id}}),e=>e.code==='not-found');
  await endpoints.updateMyBookV1({auth:{uid:owner},data:{bookId:created.id,updates:{status:'read',currentPage:500}}});
  assert.equal((await endpoints.getMyBookV1({auth:{uid:owner},data:{bookId:created.id}})).book.status,'read');
- assert.deepEqual((await db.collection('users').doc(owner).get()).get('stats'),{xp:75,books:1,booksRead:1,booksReading:0,booksWantToRead:0});
+ assert.deepEqual((await db.collection('users').doc(owner).get()).get('stats'),{xp:100,level:1,books:1,booksRead:1,booksReading:0,booksWantToRead:0});
  assert.deepEqual((await db.collection('users').doc(other).get()).get('stats'),{xp:20,books:0});
  await endpoints.deleteMyBookV1({auth:{uid:owner},data:{bookId:created.id}});
  assert.equal((await db.collection('users').doc(owner).get()).get('stats.books'),0);

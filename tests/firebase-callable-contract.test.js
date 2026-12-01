@@ -15,7 +15,8 @@ const clientAdapters = [
     '../js/services/notifications.service.js',
     '../js/core/chat-v2-callable-invoker.js',
     '../js/core/travel-callable-client.js',
-    '../js/core/restaurant-callable-client.js'
+    '../js/core/restaurant-callable-client.js',
+    '../js/core/movie-callable-client.js'
 ];
 
 test('every callable endpoint referenced by the client is exported by the Functions entry point', async () => {
@@ -42,7 +43,8 @@ test('server callable modules explicitly enforce App Check in the configured reg
         '../server/notifications-callables.js',
         '../server/chat-callables.js',
         '../server/travel-callables.js',
-        '../server/restaurant-callables.js'
+        '../server/restaurant-callables.js',
+        '../server/movie-callables.js'
     ];
 
     for (const path of modules) {

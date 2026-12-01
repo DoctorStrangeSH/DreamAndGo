@@ -169,9 +169,13 @@ export class TravelsModule {
             btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
                 if (confirm('Удалить это путешествие?')) {
-                    await this.travelService.deleteTravel(window.app.currentUser.uid, btn.dataset.id);
+                    const result = await this.travelService.deleteTravel(window.app.currentUser.uid, btn.dataset.id);
+                    if (!result?.success) {
+                        window.app.ui.showToast(result?.error || 'Не удалось удалить путешествие', 'error');
+                        return;
+                    }
                     window.app.ui.showToast('Путешествие удалено', 'info');
-                    this.render();
+                    await this.render();
                     window.app.refreshUserData();
                 }
             });

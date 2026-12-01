@@ -543,3 +543,18 @@ This pass inspected the integration-branch browser service implementations, not 
 - [x] Added dream callable unit tests to root CI and fixed delete UI false-success feedback.
 - [ ] Exact-HEAD CI and Emulator execution pending. Dreams are **NOT ACCEPTED** until the workflow passes.
 - [ ] Staging two-account callable/App Check acceptance remains **NOT DONE**.
+
+
+### Gamification — transactional callable vertical slice implemented; CI pending — 2026-12-01
+
+- [x] Daily task selection is server-generated and stable per authenticated UID and UTC date.
+- [x] Progress is updated only by verified server events from collection creation, first rating/review, dream completion, accepted friend requests and non-duplicate messages.
+- [x] Event ledger uses deterministic IDs to prevent replay from incrementing progress/XP more than once.
+- [x] Domain XP rewards are calculated on the server; browser action names and XP amounts are no longer trusted.
+- [x] Task reward and 150 XP bonus are claimed with Firestore transactions; claimed state and XP update together.
+- [x] Level is recalculated from resulting XP on the server.
+- [x] Achievement awards are generated from server-owned aggregate stats and persisted idempotently.
+- [x] Daily task UI now reads and claims via callable APIs; client XP writes and client progress writes are disabled.
+- [x] Added callable/client tests and Firestore Emulator replay/concurrent-claim tests.
+- [ ] Exact-HEAD CI and Emulator result pending. Gamification is **NOT ACCEPTED** until the workflow passes.
+- [ ] Staging two-account callable/App Check acceptance remains **NOT DONE**.

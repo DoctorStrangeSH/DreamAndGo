@@ -519,3 +519,15 @@ This pass inspected the integration-branch browser service implementations, not 
 - [x] Fixed movie delete UI to show server errors instead of false success.
 - [ ] Exact-HEAD CI and Emulator execution pending. Movies are **NOT ACCEPTED** until the full workflow passes.
 - [ ] Staging two-account callable/App Check acceptance remains **NOT DONE**.
+
+
+### Books — callable migration implemented; exact-HEAD CI pending — 2026-12-01
+
+- [x] Added five owner-scoped callable endpoints in `server/book-callables.js`; Auth-derived UID and App Check enforced in `europe-west3`.
+- [x] Added strict validation for title, author, status, genres, year, page counts, reading progress, rating, review, notes, quotes and publication flag.
+- [x] Server generates timestamps and recomputes book aggregate stats while preserving unrelated profile stats.
+- [x] Replaced personal Firestore CRUD in `BookService` with callable adapter; preserved public service signatures.
+- [x] Added client adapter, callable validation, export/App Check contract and Firestore Emulator owner CRUD/isolation tests.
+- [x] Added book callable unit tests to root CI and fixed delete UI false-success feedback.
+- [ ] Exact-HEAD CI and Emulator execution pending. Books are **NOT ACCEPTED** until the workflow passes.
+- [ ] Staging two-account callable/App Check acceptance remains **NOT DONE**.

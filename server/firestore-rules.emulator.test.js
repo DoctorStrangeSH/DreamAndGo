@@ -180,6 +180,36 @@ test('block relationships are private to the server and cannot be read or change
     }
 });
 
+test('legacy personal collections remain closed until owner-scoped APIs are migrated', { skip: !available }, async () => {
+    const paths = [
+        'users/user-a/travels/travel-1',
+        'users/user-a/restaurants/restaurant-1',
+        'users/user-a/movies/movie-1',
+        'users/user-a/books/book-1',
+        'users/user-a/dreams/dream-1',
+        'users/user-a/dailyTasks/current'
+    ];
+
+    await environment.withSecurityRulesDisabled(async context => {
+        for (const path of paths) {
+            await setDoc(doc(context.firestore(), path), { ownerUid: 'user-a', fixture: true });
+        }
+    });
+
+    const ownerDb = environment.authenticatedContext('user-a').firestore();
+    const otherDb = environment.authenticatedContext('user-b').firestore();
+    const anonymousDb = environment.unauthenticatedContext().firestore();
+
+    for (const path of paths) {
+        for (const db of [ownerDb, otherDb, anonymousDb]) {
+            await assertFails(getDoc(doc(db, path)));
+        }
+        await assertFails(updateDoc(doc(ownerDb, path), { fixture: false }));
+        await assertFails(deleteDoc(doc(ownerDb, path)));
+        await assertFails(setDoc(doc(ownerDb, path.replace(/[^/]+$/, 'client-created')), { ownerUid: 'user-a' }));
+    }
+});
+
 test('trusted Admin SDK test context bypasses client rules for server-managed records', { skip: !available }, async () => {
     await environment.withSecurityRulesDisabled(async context => {
         const reference = doc(context.firestore(), 'usernameReservations/server-owned');

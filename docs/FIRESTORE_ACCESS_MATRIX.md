@@ -449,3 +449,12 @@ This pass inspected the integration-branch browser service implementations, not 
 - [x] Firestore Emulator suite: **35/35 passed**. Unit tests: **230/230**. Chromium: **4/4**. JavaScript syntax: **121 files**.
 - [x] Both block-record directions are unreadable to blocker, blocked user and unrelated user; direct client create/update/delete is denied.
 - [ ] Live block/unblock behavior, immediate send rejection and two-account UI acceptance in staging remain **NOT DONE**.
+
+
+### Legacy personal collections — deny-by-default regression guard added — 2026-12-01
+
+- [x] Added Rules Emulator fixtures for `travels`, `restaurants`, `movies`, `books`, `dreams` and `dailyTasks/current`.
+- [x] Test asserts anonymous, owner and unrelated account reads are denied while these legacy services have not been migrated to owner-scoped APIs.
+- [x] Test asserts owner direct create/update/delete are denied; this intentionally preserves the current safe deny-by-default posture.
+- [ ] Exact-HEAD CI for this regression guard is pending.
+- [ ] These collections are not accepted as functional owner CRUD yet; migrate their browser services to validated owner-scoped APIs, then add positive owner and negative cross-account Rules/API tests before any Rules expansion.

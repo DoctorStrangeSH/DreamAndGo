@@ -212,6 +212,29 @@ test('legacy personal collections remain closed until owner-scoped APIs are migr
     }
 });
 
+test('XP, level and achievement state cannot be changed directly by clients', { skip: !available }, async () => {
+    await environment.withSecurityRulesDisabled(async context => {
+        await setDoc(doc(context.firestore(), 'users/user-a'), {
+            stats: { xp: 120, level: 2 },
+            achievements: [{ id: 'first-travel', level: 1 }]
+        });
+    });
+
+    const ownerDb = environment.authenticatedContext('user-a').firestore();
+    const otherDb = environment.authenticatedContext('user-b').firestore();
+    const anonymousDb = environment.unauthenticatedContext().firestore();
+    const userRef = doc(ownerDb, 'users/user-a');
+
+    for (const db of [ownerDb, otherDb, anonymousDb]) {
+        await assertFails(getDoc(doc(db, 'users/user-a')));
+    }
+    await assertFails(updateDoc(userRef, { 'stats.xp': 999999 }));
+    await assertFails(updateDoc(userRef, { 'stats.level': 99 }));
+    await assertFails(updateDoc(userRef, { achievements: [{ id: 'forged', level: 99 }] }));
+    await assertFails(setDoc(doc(ownerDb, 'users/user-a'), { stats: { xp: 999999 } }));
+    await assertFails(deleteDoc(userRef));
+});
+
 test('trusted Admin SDK test context bypasses client rules for server-managed records', { skip: !available }, async () => {
     await environment.withSecurityRulesDisabled(async context => {
         const reference = doc(context.firestore(), 'usernameReservations/server-owned');

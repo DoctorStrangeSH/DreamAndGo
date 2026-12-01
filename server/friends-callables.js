@@ -1,3 +1,4 @@
+import { recordVerifiedGamificationEvent } from './gamification-callables.js';
 const REGION = 'europe-west3';
 const MAX_UID_LENGTH = 128;
 
@@ -72,7 +73,7 @@ function createFriendCallables({ onCall, HttpsError, getFirestore, FieldValue })
         const notificationRef = targetRef.collection('notifications').doc();
 
         try {
-            return await db.runTransaction(async transaction => {
+            const result = await db.runTransaction(async transaction => {
                 const [actor, target, incoming, outgoing, actorFriend, targetFriend] = await Promise.all([
                     transaction.get(actorRef),
                     transaction.get(targetRef),
@@ -179,6 +180,8 @@ function createFriendCallables({ onCall, HttpsError, getFirestore, FieldValue })
                 });
                 return { success: true };
             });
+            await recordVerifiedGamificationEvent(db, actorUid, 'add_friend', `friend_${targetUid}`, FieldValue);
+            return result;
         } catch (error) {
             if (error instanceof HttpsError) throw error;
             throw new HttpsError('unavailable', 'Не удалось принять заявку');

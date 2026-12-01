@@ -464,3 +464,13 @@
 - [ ] Exact-HEAD CI for the new block test is pending.
 - [ ] Live staging/two-account tests, App Check/HTTPS Callable transport verification, backup/restore rehearsal and independent Rules review remain **NOT DONE**.
 - [ ] Production Firebase, production Rules and `main` were not changed. Release remains **NOT READY**.
+
+
+## Block relationship Rules CI passed — 2026-12-01
+
+- [x] Exact-HEAD run [46616460062](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46616460062) passed on `d9db3ab7d66be067d1ccb60704bbd3e2c8da8513`.
+- [x] Unit **230/230**, Chromium **4/4**, Firestore Emulator **35/35**, JavaScript syntax **121 files** passed.
+- [x] Rules Emulator verifies both `blockedUsers` directions cannot be read or changed by blocker, blocked user or unrelated client.
+- [ ] Staging two-account block/unblock and immediate message-send rejection remain **NOT DONE**.
+- [ ] Legacy owner-data collections, progression/reward integrity, real staging Firebase, backup/restore and independent Rules review remain **NOT DONE**.
+- [ ] Production Firebase, production Rules and `main` were not changed. Release remains **NOT READY**.

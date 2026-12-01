@@ -558,3 +558,13 @@ This pass inspected the integration-branch browser service implementations, not 
 - [x] Added callable/client tests and Firestore Emulator replay/concurrent-claim tests.
 - [ ] Exact-HEAD CI and Emulator result pending. Gamification is **NOT ACCEPTED** until the workflow passes.
 - [ ] Staging two-account callable/App Check acceptance remains **NOT DONE**.
+
+
+### Gamification — exact-HEAD CI and Emulator acceptance PASSED — 2026-12-01
+
+- [x] Exact-HEAD run [46665731631](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46665731631) passed on `4401f7b1120f35c2c23ff4f3235006aad2ac812b`.
+- [x] Unit: **286/286**; Chromium: **4/4**; Firestore Emulator: **49/49**; JavaScript syntax: **151 files**.
+- [x] Daily task generation and verified-event progress passed Emulator tests.
+- [x] Duplicate event replay does not duplicate progress/XP; simultaneous task claims award once; daily bonus is exactly once.
+- [x] Five personal collection CRUD suites passed with server-owned stats and verified XP.
+- [ ] Live staging App Check/callable transport and two-account acceptance remain **NOT DONE**. No production Rules changes.

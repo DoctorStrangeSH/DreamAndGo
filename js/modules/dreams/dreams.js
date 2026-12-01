@@ -170,9 +170,13 @@ export class DreamsModule {
             btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
                 if (confirm('Удалить эту мечту?')) {
-                    await this.dreamsService.deleteDream(window.app.currentUser.uid, btn.dataset.id);
+                    const result = await this.dreamsService.deleteDream(window.app.currentUser.uid, btn.dataset.id);
+                    if (!result?.success) {
+                        window.app.ui.showToast(result?.error || 'Не удалось удалить мечту', 'error');
+                        return;
+                    }
                     window.app.ui.showToast('Мечта удалена', 'info');
-                    this.render();
+                    await this.render();
                     window.app.refreshUserData();
                 }
             });

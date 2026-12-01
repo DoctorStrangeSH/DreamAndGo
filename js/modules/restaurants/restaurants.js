@@ -167,9 +167,13 @@ export class RestaurantsModule {
             btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
                 if (confirm('Удалить ресторан?')) {
-                    await this.restaurantService.deleteRestaurant(window.app.currentUser.uid, btn.dataset.id);
+                    const result = await this.restaurantService.deleteRestaurant(window.app.currentUser.uid, btn.dataset.id);
+                    if (!result?.success) {
+                        window.app.ui.showToast(result?.error || 'Не удалось удалить ресторан', 'error');
+                        return;
+                    }
                     window.app.ui.showToast('Ресторан удалён', 'info');
-                    this.render();
+                    await this.render();
                     window.app.refreshUserData();
                 }
             });

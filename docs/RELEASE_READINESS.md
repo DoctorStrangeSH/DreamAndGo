@@ -618,3 +618,17 @@
 - [ ] Exact-HEAD CI and Emulator result pending; gamification is **NOT ACCEPTED**.
 - [ ] Staging two-account acceptance, backup/restore rehearsal and independent Rules review remain **NOT DONE**.
 - [ ] Production Firebase, production Rules and `main` remain unchanged. No deployment performed. Release remains **NOT READY**.
+
+
+## V1.0 substage 9.8 — Gamification automated acceptance PASSED — 2026-12-01
+
+- [x] Exact-HEAD GitHub Actions run [46665731631](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46665731631) passed on `4401f7b1120f35c2c23ff4f3235006aad2ac812b`.
+- [x] Unit suite: **286/286 passed**.
+- [x] Real Chromium offline queue tests: **4/4 passed**.
+- [x] Firestore Emulator suite: **49/49 passed**.
+- [x] JavaScript syntax: **151 files passed**.
+- [x] Emulator verified stable daily tasks, verified-event progress, replay protection, simultaneous task claims (one reward only), and exactly-once 150 XP bonus.
+- [x] Emulator owner CRUD tests for all five personal collections also passed with server-owned aggregate stats and gamification XP.
+- [ ] Live staging Functions/App Check transport and two-account browser acceptance remain **NOT DONE**.
+- [ ] Staging backup/read-back/restore rehearsal and independent Firestore Rules review remain **NOT DONE**.
+- [ ] Production Firebase, production Rules and `main` remain unchanged. No deployment performed. Release remains **NOT READY**.

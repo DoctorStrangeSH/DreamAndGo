@@ -13,6 +13,7 @@ import { createFriendReadCallables } from './friends-read-callables.js';
 import { createNotificationCallables } from './notifications-callables.js';
 import { createChatCallables } from './chat-callables.js';
 import { createTravelCallables } from './travel-callables.js';
+import { createRestaurantCallables } from './restaurant-callables.js';
 
 if (getApps().length === 0) initializeApp();
 
@@ -99,3 +100,12 @@ export const getMyTravelV1 = travels.getMyTravelV1;
 export const createMyTravelV1 = travels.createMyTravelV1;
 export const updateMyTravelV1 = travels.updateMyTravelV1;
 export const deleteMyTravelV1 = travels.deleteMyTravelV1;
+
+
+const restaurants = createRestaurantCallables({ onCall, HttpsError, getFirestore, FieldValue });
+
+export const listMyRestaurantsV1 = restaurants.listMyRestaurantsV1;
+export const getMyRestaurantV1 = restaurants.getMyRestaurantV1;
+export const createMyRestaurantV1 = restaurants.createMyRestaurantV1;
+export const updateMyRestaurantV1 = restaurants.updateMyRestaurantV1;
+export const deleteMyRestaurantV1 = restaurants.deleteMyRestaurantV1;

@@ -488,3 +488,22 @@ This pass inspected the integration-branch browser service implementations, not 
 - [x] Added unit validation tests, client adapter tests, callable export/App Check contract checks, and Firestore Emulator owner CRUD/isolation tests.
 - [ ] Exact-HEAD CI and Emulator execution for this migration are pending.
 - [ ] Two-account staging verification and production release remain **NOT DONE**.
+
+
+### Travels — exact-HEAD CI passed — 2026-12-01
+
+- [x] Run [46649512320](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46649512320) passed on exact HEAD `c4ba347997929f782bddced0373039438c287410`.
+- [x] Unit **240/240**, Chromium **4/4**, Firestore Emulator **39/39**, JavaScript syntax passed.
+- [x] Emulator subtests verified owner-scoped travel CRUD, other-account isolation, forged UID/unknown field rejection and server-owned aggregate stats.
+- [x] UI delete handler now reports failure and refreshes only after successful deletion.
+- [ ] Live staging callable/App Check transport and two-account browser acceptance remain **NOT DONE**.
+
+### Restaurants — callable migration implemented; exact-HEAD CI pending — 2026-12-01
+
+- [x] Added five owner-scoped callables in `server/restaurant-callables.js`, all Auth-derived UID and App Check enforced in `europe-west3`.
+- [x] Added strict validation for cuisine, status, text bounds, rating, average bill, dishes, photos and field allowlist; server timestamps and server-owned aggregate stats.
+- [x] Replaced direct Firestore access in `RestaurantService` with callable client adapter; retained existing public method signatures and response shapes.
+- [x] Added callable unit tests, client adapter tests, callable export/App Check contract checks, and Firestore Emulator owner CRUD/isolation tests.
+- [x] Fixed UI deletion feedback so a failed server deletion is not presented as success.
+- [ ] Exact-HEAD CI and Emulator execution pending. Do not mark restaurants accepted until they pass.
+- [ ] Staging two-account acceptance remains **NOT DONE**.

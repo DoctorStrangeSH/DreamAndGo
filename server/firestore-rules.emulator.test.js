@@ -2,7 +2,7 @@ import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 
 const emulatorHost = process.env.FIRESTORE_EMULATOR_HOST;
 const available = Boolean(emulatorHost);
@@ -107,6 +107,47 @@ test('friend relationships, requests and notifications remain server-callable-on
         await assertFails(setDoc(doc(ownerDb, path), { forged: true }));
         await assertFails(deleteDoc(doc(otherDb, path)));
     }
+});
+
+test('chat documents and messages are readable only by participants; inbox summaries only by their owner', { skip: !available }, async () => {
+    await environment.withSecurityRulesDisabled(async context => {
+        const db = context.firestore();
+        await setDoc(doc(db, 'users/user-a/chats/chat-1'), {
+            chatId: 'chat-1', partnerId: 'user-b', unread: 2
+        });
+        await setDoc(doc(db, 'users/user-b/chats/chat-1'), {
+            chatId: 'chat-1', partnerId: 'user-a', unread: 0
+        });
+        await setDoc(doc(db, 'chats/chat-1'), {
+            type: 'private', participants: ['user-a', 'user-b']
+        });
+        await setDoc(doc(db, 'chats/chat-1/messages/message-1'), {
+            senderId: 'user-a', text: 'hello'
+        });
+    });
+
+    const aliceDb = environment.authenticatedContext('user-a').firestore();
+    const bobDb = environment.authenticatedContext('user-b').firestore();
+    const outsiderDb = environment.authenticatedContext('user-c').firestore();
+
+    await assertSucceeds(getDoc(doc(aliceDb, 'users/user-a/chats/chat-1')));
+    await assertSucceeds(getDocs(collection(aliceDb, 'users/user-a/chats')));
+    await assertFails(getDoc(doc(bobDb, 'users/user-a/chats/chat-1')));
+    await assertFails(getDocs(collection(bobDb, 'users/user-a/chats')));
+    await assertFails(getDoc(doc(outsiderDb, 'users/user-a/chats/chat-1')));
+
+    for (const db of [aliceDb, bobDb]) {
+        await assertSucceeds(getDoc(doc(db, 'chats/chat-1')));
+        await assertSucceeds(getDoc(doc(db, 'chats/chat-1/messages/message-1')));
+        await assertSucceeds(getDocs(collection(db, 'chats/chat-1/messages')));
+        await assertFails(setDoc(doc(db, 'chats/chat-1/messages/forged'), { senderId: 'user-c' }));
+        await assertFails(updateDoc(doc(db, 'chats/chat-1'), { participants: ['user-c'] }));
+        await assertFails(deleteDoc(doc(db, 'chats/chat-1/messages/message-1')));
+    }
+
+    await assertFails(getDoc(doc(outsiderDb, 'chats/chat-1')));
+    await assertFails(getDoc(doc(outsiderDb, 'chats/chat-1/messages/message-1')));
+    await assertFails(getDocs(collection(outsiderDb, 'chats/chat-1/messages')));
 });
 
 test('trusted Admin SDK test context bypasses client rules for server-managed records', { skip: !available }, async () => {

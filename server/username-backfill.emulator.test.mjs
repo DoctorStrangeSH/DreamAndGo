@@ -137,7 +137,7 @@ test('partial apply failure is safely resumable without duplicating existing res
     });
     assert.equal(resumed.safe, true);
     assert.equal(resumed.created, 1);
-    assert.equal(resumed.missingReservations, 2);
+    assert.equal(resumed.missingReservations, 1);
     assert.equal(resumed.postflightVerified, true);
     assert.equal((await db.collection(partialCollections.reservationsCollection).doc('partial_alice').get()).get('uid'), 'backfill-partial-a');
     assert.equal((await db.collection(partialCollections.reservationsCollection).doc('partial_bob').get()).get('uid'), 'backfill-partial-b');

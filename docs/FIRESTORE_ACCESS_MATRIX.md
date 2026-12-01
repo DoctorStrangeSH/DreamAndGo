@@ -507,3 +507,15 @@ This pass inspected the integration-branch browser service implementations, not 
 - [x] Fixed UI deletion feedback so a failed server deletion is not presented as success.
 - [ ] Exact-HEAD CI and Emulator execution pending. Do not mark restaurants accepted until they pass.
 - [ ] Staging two-account acceptance remains **NOT DONE**.
+
+
+### Movies — callable migration implemented; exact-HEAD CI pending — 2026-12-01
+
+- [x] Added five owner-scoped callable endpoints in `server/movie-callables.js`; Auth-derived UID and App Check enforced in `europe-west3`.
+- [x] Added strict validation for TMDB ID, title/metadata, HTTPS poster/backdrop URLs, rating bounds, genre IDs, production countries, status and field allowlist.
+- [x] Server generates timestamps and recomputes movie aggregate stats without overwriting unrelated profile stats.
+- [x] Replaced personal Firestore CRUD in `MovieService` with callable adapter; public service methods and TMDB search/details remain intact.
+- [x] Added account-scoped in-memory collection cache, client adapter tests, callable unit tests, export/App Check contract checks and Firestore Emulator owner CRUD/isolation tests.
+- [x] Fixed movie delete UI to show server errors instead of false success.
+- [ ] Exact-HEAD CI and Emulator execution pending. Movies are **NOT ACCEPTED** until the full workflow passes.
+- [ ] Staging two-account callable/App Check acceptance remains **NOT DONE**.

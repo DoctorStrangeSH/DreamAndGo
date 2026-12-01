@@ -441,3 +441,11 @@ This pass inspected the integration-branch browser service implementations, not 
 - [x] Verifies neither blocker, blocked user, nor unrelated account can directly read the block records; client create/update/delete is denied.
 - [ ] Exact-HEAD CI for this new block-boundary test is pending.
 - [ ] Live block/unblock behavior with two staging accounts and App Check remains **NOT DONE**.
+
+
+### Block relationships — CI verified — 2026-12-01
+
+- [x] Exact-HEAD run [46616460062](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46616460062) passed on `d9db3ab7d66be067d1ccb60704bbd3e2c8da8513`, including the block-boundary Rules Emulator test added in `4f8cfb2`.
+- [x] Firestore Emulator suite: **35/35 passed**. Unit tests: **230/230**. Chromium: **4/4**. JavaScript syntax: **121 files**.
+- [x] Both block-record directions are unreadable to blocker, blocked user and unrelated user; direct client create/update/delete is denied.
+- [ ] Live block/unblock behavior, immediate send rejection and two-account UI acceptance in staging remain **NOT DONE**.

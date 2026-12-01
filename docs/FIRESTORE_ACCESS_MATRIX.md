@@ -410,3 +410,19 @@ This pass inspected the integration-branch browser service implementations, not 
 - [x] The test seeds representative documents with Rules disabled, then verifies both the owner and another authenticated account cannot read them directly; client writes/deletes are also denied.
 - [ ] Exact-HEAD CI for this new test is pending.
 - [ ] Friends/requests/notifications remain accessed through authenticated, App-Check-protected callables; live two-account staging acceptance is still required.
+
+
+### Friends, requests and notifications — client access boundary — CI verified — 2026-12-01
+
+- [x] Exact-HEAD run [46613067033](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46613067033) passed on `0f22cebf3e96e2a2069f2f1347b13ddb0304d405`.
+- [x] Rules Emulator test verified owner and unrelated authenticated accounts cannot directly read `friends`, `friendRequests`, `sentRequests` or `notifications`; direct client writes/deletes are denied.
+- [x] Unit **230/230**, Chromium **4/4**, Firestore Emulator **32/32**, syntax **121 files** passed on that exact HEAD.
+- [ ] Live two-account staging acceptance and deployed Rules verification remain **NOT DONE**.
+
+### Chat V2 Firestore access boundary — acceptance test added — 2026-12-01
+
+- [x] Added Rules Emulator coverage for private inbox summaries, canonical chat documents and chat messages.
+- [x] Expected access: inbox summaries are owner-only; chat and messages are readable only by listed participants; outsiders are denied.
+- [x] Client create/update/delete of canonical chat/message records is denied; participant membership cannot be forged from the client.
+- [ ] Exact-HEAD CI for this new test is pending.
+- [ ] Live two-account staging acceptance and deployed Rules verification remain **NOT DONE**.

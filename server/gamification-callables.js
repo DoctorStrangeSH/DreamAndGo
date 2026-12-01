@@ -11,6 +11,7 @@ const CATALOG=[
 {id:'send_5_messages',title:'Отправить 5 сообщений',icon:'bi-chat',xp:40,action:'send_message',target:5}
 ];
 const DAY=()=>new Date().toISOString().slice(0,10);
+const ACTION_XP=Object.freeze({add_travel:50,add_restaurant:30,add_movie:20,add_book:25,add_dream:15,complete_dream:100,review:10,add_friend:40,send_message:1});
 function levelFromXP(xp){let level=1,total=0;while(total+level*100+50<=xp){total+=level*100+50;level++;}const needed=level*100+50;return{level,currentLevelXP:needed,totalLevelXP:xp-total,progress:Math.min(100,Math.round((xp-total)/needed*100))};}
 function seededTasks(uid,date){let seed=0;for(const c of uid+'|'+date)seed=(seed*31+c.charCodeAt(0))>>>0;const items=[...CATALOG];for(let i=items.length-1;i>0;i--){seed=(seed*1664525+1013904223)>>>0;const j=seed%(i+1);[items[i],items[j]]=[items[j],items[i]];}return items.slice(0,3).map(t=>({...t,progress:0,completed:false,claimed:false}));}
 async function ensureDailyTaskInTransaction(tx,db,uid,now){
@@ -44,7 +45,9 @@ export async function recordVerifiedGamificationEvent(db,uid,action,eventId,Fiel
  tx.set(ref,{tasks,allCompleted:tasks.every(t=>t.completed),updatedAt:now},{merge:true});
  tx.create(eventRef,{action,createdAt:now});
  const user=userSnap.exists?userSnap.data():{};const stats=user.stats||{};const achievements=achievementAwards(stats,user.achievements,now);
- if(achievements.length!==(user.achievements||[]).length||achievements.some((a,i)=>a.level!==(user.achievements||[])[i]?.level))tx.set(userRef,{achievements},{merge:true});
+ const gained=ACTION_XP[action]||0;const currentXP=Number.isSafeInteger(stats.xp)?stats.xp:0;const nextXP=currentXP+gained;const level=levelFromXP(nextXP);
+ const achievementChanged=achievements.length!==(user.achievements||[]).length||achievements.some((a,i)=>a.level!==(user.achievements||[])[i]?.level);
+ if(gained>0||achievementChanged)tx.set(userRef,{...(gained>0?{stats:{xp:nextXP,level:level.level}}:{}),...(achievementChanged?{achievements}:{})},{merge:true});
  });
 }
 export function createGamificationCallables({onCall,HttpsError,getFirestore,FieldValue}){

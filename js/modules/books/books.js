@@ -167,9 +167,13 @@ export class BooksModule {
             btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
                 if (confirm('Удалить эту книгу?')) {
-                    await this.bookService.deleteBook(window.app.currentUser.uid, btn.dataset.id);
+                    const result = await this.bookService.deleteBook(window.app.currentUser.uid, btn.dataset.id);
+                    if (!result?.success) {
+                        window.app.ui.showToast(result?.error || 'Не удалось удалить книгу', 'error');
+                        return;
+                    }
                     window.app.ui.showToast('Книга удалена', 'info');
-                    this.render();
+                    await this.render();
                     window.app.refreshUserData();
                 }
             });

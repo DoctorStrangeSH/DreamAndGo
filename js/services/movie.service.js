@@ -185,8 +185,9 @@ export class MovieService {
         }
     }
 
-    async getUserMovies(_userId, filters = {}) {
-        const cacheKey = JSON.stringify(filters || {});
+    async getUserMovies(userId, filters = {}) {
+        // UID scopes only the in-memory cache; the server derives identity from Auth.
+        const cacheKey = `${userId || 'current'}_${JSON.stringify(filters || {})}`;
         const cached = this.userMoviesCache.get(cacheKey);
         if (cached && Date.now() - cached.timestamp < 30000) return cached.data;
         try {

@@ -133,6 +133,12 @@ export function createRestaurantCallables({ onCall, HttpsError, getFirestore, Fi
         const snap = await ref.get();
         if (!snap.exists) throw new HttpsError('not-found', 'Ресторан не найден');
         await ref.update({ ...updates, updatedAt: FieldValue.serverTimestamp() });
+        if (Number(updates.userRating) > 0 && !(Number(snap.get('userRating')) > 0)) {
+            await recordVerifiedGamificationEvent(db(), uid, 'rate', `restaurant_rating_${id}`, FieldValue);
+        }
+        if (typeof updates.review === 'string' && updates.review.trim() && !(typeof snap.get('review') === 'string' && snap.get('review').trim())) {
+            await recordVerifiedGamificationEvent(db(), uid, 'review', `restaurant_review_${id}`, FieldValue);
+        }
         await refreshStats(db(), uid);
         return { success: true };
     });

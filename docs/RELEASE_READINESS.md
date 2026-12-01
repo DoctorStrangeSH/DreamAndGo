@@ -604,3 +604,17 @@
 - [ ] Exact-HEAD CI and Emulator result are pending; dreams are **NOT ACCEPTED**.
 - [ ] Remaining V1.0 blockers: dreams CI acceptance; server-authoritative daily tasks/XP/levels/achievements; live staging two-account acceptance; backup/restore rehearsal; independent Rules review.
 - [ ] Production Firebase, production Rules and `main` remain unchanged. No deployment performed. Release remains **NOT READY**.
+
+
+## V1.0 substage 9.8 — Server-authoritative gamification implementation added — 2026-12-01
+
+- [x] Added server-generated daily task selection with a stable UTC day boundary.
+- [x] Added verified server event ledger for collection creation, ratings, reviews, dream completion, accepted friendships and non-duplicate messages.
+- [x] Added event replay protection and server-calculated action XP.
+- [x] Added transactional task reward claims and 150 XP bonus; claimed state and XP are written atomically.
+- [x] Added server level recalculation and achievement awards from trusted aggregate stats.
+- [x] Migrated daily task reads/claims to callable APIs; disabled client XP and progress mutations.
+- [x] Added unit, client adapter and Firestore Emulator tests for event replay and concurrent claims.
+- [ ] Exact-HEAD CI and Emulator result pending; gamification is **NOT ACCEPTED**.
+- [ ] Staging two-account acceptance, backup/restore rehearsal and independent Rules review remain **NOT DONE**.
+- [ ] Production Firebase, production Rules and `main` remain unchanged. No deployment performed. Release remains **NOT READY**.

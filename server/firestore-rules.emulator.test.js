@@ -201,8 +201,10 @@ test('legacy personal collections remain closed until owner-scoped APIs are migr
     const anonymousDb = environment.unauthenticatedContext().firestore();
 
     for (const path of paths) {
+        const parentCollectionPath = path.split('/').slice(0, -1).join('/');
         for (const db of [ownerDb, otherDb, anonymousDb]) {
             await assertFails(getDoc(doc(db, path)));
+            await assertFails(getDocs(collection(db, parentCollectionPath)));
         }
         await assertFails(updateDoc(doc(ownerDb, path), { fixture: false }));
         await assertFails(deleteDoc(doc(ownerDb, path)));

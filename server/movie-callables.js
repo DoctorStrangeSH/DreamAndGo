@@ -1,3 +1,4 @@
+import { recordVerifiedGamificationEvent } from './gamification-callables.js';
 const REGION = 'europe-west3';
 const STATUSES = new Set(['watched', 'to_watch']);
 const FIELDS = new Set(['movieId', 'title', 'originalTitle', 'overview', 'poster', 'backdrop', 'voteAverage', 'voteCount', 'rating', 'releaseDate', 'genreIds', 'runtime', 'tagline', 'budget', 'productionCountries', 'status', 'userRating', 'review']);
@@ -102,6 +103,7 @@ export function createMovieCallables({ onCall, HttpsError, getFirestore, FieldVa
         const now = FieldValue.serverTimestamp();
         await ref.create({ ...input, createdAt: now, updatedAt: now });
         await refreshStats(getFirestore(), uid);
+        await recordVerifiedGamificationEvent(getFirestore(), uid, 'add_movie', `movie_${ref.id}`, FieldValue);
         return { success: true, id: ref.id };
     });
     const updateMyMovieV1 = onCall(options, async request => {

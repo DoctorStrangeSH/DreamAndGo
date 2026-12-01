@@ -426,3 +426,18 @@ This pass inspected the integration-branch browser service implementations, not 
 - [x] Client create/update/delete of canonical chat/message records is denied; participant membership cannot be forged from the client.
 - [ ] Exact-HEAD CI for this new test is pending.
 - [ ] Live two-account staging acceptance and deployed Rules verification remain **NOT DONE**.
+
+
+### Chat V2 Firestore access boundary — CI verified — 2026-12-01
+
+- [x] Exact-HEAD run [46614057504](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46614057504) passed on `2cb3045086ee83e0c912b2e7ae889c7986d1d840`, including the Chat V2 Rules test added in `6d9a1c8`.
+- [x] Verified owner-only inbox summary reads, participant-only canonical chat/message reads, outsider denial, and server-only chat/message writes.
+- [x] All workflow steps passed: unit tests, real Chromium offline queue tests, Firestore Emulator integration tests, JavaScript syntax and cleanup.
+- [ ] Staging two-account acceptance and deployed Rules verification remain **NOT DONE**.
+
+### Block relationships — server-only access test added — 2026-12-01
+
+- [x] Added Rules Emulator coverage for both directions of `users/{uid}/blockedUsers/{targetUid}`.
+- [x] Verifies neither blocker, blocked user, nor unrelated account can directly read the block records; client create/update/delete is denied.
+- [ ] Exact-HEAD CI for this new block-boundary test is pending.
+- [ ] Live block/unblock behavior with two staging accounts and App Check remains **NOT DONE**.

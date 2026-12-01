@@ -150,6 +150,36 @@ test('chat documents and messages are readable only by participants; inbox summa
     await assertFails(getDocs(collection(outsiderDb, 'chats/chat-1/messages')));
 });
 
+test('block relationships are private to the server and cannot be read or changed by clients', { skip: !available }, async () => {
+    await environment.withSecurityRulesDisabled(async context => {
+        await setDoc(doc(context.firestore(), 'users/user-a/blockedUsers/user-b'), {
+            uid: 'user-b',
+            createdAt: 'emulator-fixture'
+        });
+        await setDoc(doc(context.firestore(), 'users/user-b/blockedUsers/user-a'), {
+            uid: 'user-a',
+            createdAt: 'emulator-fixture'
+        });
+    });
+
+    const aliceDb = environment.authenticatedContext('user-a').firestore();
+    const bobDb = environment.authenticatedContext('user-b').firestore();
+    const outsiderDb = environment.authenticatedContext('user-c').firestore();
+    const paths = [
+        'users/user-a/blockedUsers/user-b',
+        'users/user-b/blockedUsers/user-a'
+    ];
+
+    for (const path of paths) {
+        for (const db of [aliceDb, bobDb, outsiderDb]) {
+            await assertFails(getDoc(doc(db, path)));
+        }
+        await assertFails(setDoc(doc(aliceDb, path), { uid: 'user-c' }));
+        await assertFails(updateDoc(doc(bobDb, path), { uid: 'user-c' }));
+        await assertFails(deleteDoc(doc(outsiderDb, path)));
+    }
+});
+
 test('trusted Admin SDK test context bypasses client rules for server-managed records', { skip: !available }, async () => {
     await environment.withSecurityRulesDisabled(async context => {
         const reference = doc(context.firestore(), 'usernameReservations/server-owned');

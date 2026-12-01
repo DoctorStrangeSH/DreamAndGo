@@ -89,7 +89,7 @@ test('Firestore Emulator travel CRUD is owner-scoped and keeps stats server-owne
 
     const ownerProfile = await db.collection('users').doc(ownerUid).get();
     const otherProfile = await db.collection('users').doc(otherUid).get();
-    assert.deepEqual(ownerProfile.get('stats'), { xp: 75, travels: 1, travelsPlanned: 0, travelsVisited: 1 });
+    assert.deepEqual(ownerProfile.get('stats'), { xp: 125, level: 1, travels: 1, travelsPlanned: 0, travelsVisited: 1 });
     assert.deepEqual(otherProfile.get('stats'), { xp: 20, travels: 0 });
 
     const removed = await endpoints.deleteMyTravelV1({

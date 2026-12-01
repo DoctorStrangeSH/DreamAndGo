@@ -83,6 +83,32 @@ test('public profile projections are readable by visitors but remain server-writ
     await assertFails(deleteDoc(doc(ownerDb, 'publicProfiles/user-a')));
 });
 
+test('friend relationships, requests and notifications remain server-callable-only', { skip: !available }, async () => {
+    await environment.withSecurityRulesDisabled(async context => {
+        const db = context.firestore();
+        await setDoc(doc(db, 'users/user-a/friends/user-b'), { uid: 'user-b' });
+        await setDoc(doc(db, 'users/user-a/friendRequests/user-b'), { uid: 'user-b' });
+        await setDoc(doc(db, 'users/user-a/sentRequests/user-b'), { uid: 'user-b' });
+        await setDoc(doc(db, 'users/user-a/notifications/notice-1'), { type: 'friend_request' });
+    });
+
+    const ownerDb = environment.authenticatedContext('user-a').firestore();
+    const otherDb = environment.authenticatedContext('user-b').firestore();
+    const paths = [
+        'users/user-a/friends/user-b',
+        'users/user-a/friendRequests/user-b',
+        'users/user-a/sentRequests/user-b',
+        'users/user-a/notifications/notice-1'
+    ];
+
+    for (const path of paths) {
+        await assertFails(getDoc(doc(ownerDb, path)));
+        await assertFails(getDoc(doc(otherDb, path)));
+        await assertFails(setDoc(doc(ownerDb, path), { forged: true }));
+        await assertFails(deleteDoc(doc(otherDb, path)));
+    }
+});
+
 test('trusted Admin SDK test context bypasses client rules for server-managed records', { skip: !available }, async () => {
     await environment.withSecurityRulesDisabled(async context => {
         const reference = doc(context.firestore(), 'usernameReservations/server-owned');

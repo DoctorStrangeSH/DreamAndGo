@@ -394,3 +394,11 @@ This pass inspected the integration-branch browser service implementations, not 
 - [x] A request failure continues to use the retry state and preserves the last known badge.
 - [ ] Execute notification, Friends, Chat V2, and full exact-HEAD test/syntax suites.
 - [ ] Verify unavailable, retry, unread badge, mark-read, and navigation behavior in browser with two staging accounts.
+
+
+### Public/private profile projection acceptance — 2026-12-01
+
+- [x] Added Firestore Rules Emulator coverage for public projection reads by anonymous visitors, other authenticated accounts and the owner.
+- [x] Verified clients cannot create, update or delete `publicProfiles/{uid}`; writes remain server-managed.
+- [x] Exact-HEAD CI run [46612547578](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46612547578) passed on `2e5a1b8ec5a7c497491aca4e2d10d69219618714`; Firestore Emulator suite **32/32** passed.
+- [ ] Live two-account staging acceptance and deployed Rules verification remain **NOT DONE**; no production Rules were changed.

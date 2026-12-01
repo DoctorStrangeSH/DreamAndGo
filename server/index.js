@@ -15,6 +15,7 @@ import { createChatCallables } from './chat-callables.js';
 import { createTravelCallables } from './travel-callables.js';
 import { createRestaurantCallables } from './restaurant-callables.js';
 import { createMovieCallables } from './movie-callables.js';
+import { createBookCallables } from './book-callables.js';
 
 if (getApps().length === 0) initializeApp();
 
@@ -119,3 +120,12 @@ export const getMyMovieV1 = movies.getMyMovieV1;
 export const createMyMovieV1 = movies.createMyMovieV1;
 export const updateMyMovieV1 = movies.updateMyMovieV1;
 export const deleteMyMovieV1 = movies.deleteMyMovieV1;
+
+
+const books = createBookCallables({ onCall, HttpsError, getFirestore, FieldValue });
+
+export const listMyBooksV1 = books.listMyBooksV1;
+export const getMyBookV1 = books.getMyBookV1;
+export const createMyBookV1 = books.createMyBookV1;
+export const updateMyBookV1 = books.updateMyBookV1;
+export const deleteMyBookV1 = books.deleteMyBookV1;

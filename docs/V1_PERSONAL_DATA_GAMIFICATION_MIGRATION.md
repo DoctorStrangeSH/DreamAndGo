@@ -92,3 +92,12 @@ P2 gamification implementation is now present on `integration/v1.0-reconciliatio
 - Callable-backed daily task UI.
 
 This is implementation status, not acceptance. Exact-HEAD CI, Emulator concurrency/replay tests, staging two-account acceptance and final Rules review must pass before P2 is marked DONE. No production deployment is authorized by this change.
+
+
+## P2 — automated acceptance result — 2026-12-01
+
+Exact-HEAD CI is now **PASSED**, not pending:
+- Run [46665731631](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46665731631), commit `4401f7b1120f35c2c23ff4f3235006aad2ac812b`.
+- Unit **286/286**, Chromium **4/4**, Firestore Emulator **49/49**, syntax **151 files**.
+- Emulator tests cover verified-event task progress, replay protection, simultaneous task claims and exactly-once daily bonus.
+- P2 automated acceptance is complete. Live staging two-account acceptance remains a separate release gate.

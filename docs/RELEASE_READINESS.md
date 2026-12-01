@@ -544,3 +544,23 @@
 - [ ] Exact-HEAD CI and Emulator results are pending; restaurants are **NOT ACCEPTED** yet.
 - [ ] Remaining V1.0 blockers: restaurants CI acceptance; movies/books/dreams migration; server-authoritative tasks/XP/levels/achievements; live staging two-account tests; backup/restore rehearsal; independent Rules review.
 - [ ] Production Firebase, production Rules and `main` remain unchanged. No deployment performed. Release remains **NOT READY**.
+
+
+## V1.0 substage 9.7.2 — Restaurants accepted by automated CI — 2026-12-01
+
+- [x] Exact-HEAD run [46650432348](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46650432348) passed on `cada6f7d04da25134fc716d17fe91846ae065787`.
+- [x] Unit tests, Chromium browser tests, Firestore Emulator integration tests and JavaScript syntax all passed.
+- [x] Restaurant owner CRUD, cross-account isolation, forged UID/invalid field rejection and server-maintained counters passed in the Emulator suite.
+- [ ] Live staging callable/App Check transport, two-account staging acceptance and manual UI acceptance remain **NOT DONE**.
+
+## V1.0 substage 9.7.3 — Movies callable vertical slice added — 2026-12-01
+
+- [x] Added owner-scoped list/get/create/update/delete callable endpoints with Auth-derived UID and App Check in `europe-west3`.
+- [x] Added strict validation for movie metadata, TMDB identifiers, HTTPS image URLs, ratings, genres, production countries and status.
+- [x] Server timestamps and server-owned aggregate movie counters are implemented.
+- [x] Switched `MovieService` personal collection CRUD to callable APIs while preserving TMDB search and detail lookup.
+- [x] Added client adapter, callable validation, export/App Check contract and Firestore Emulator owner-isolation tests; registered unit tests in CI.
+- [x] Movie delete UI now surfaces server failures; cache is isolated between signed-in accounts.
+- [ ] Exact-HEAD CI and Emulator result are pending; movies are **NOT ACCEPTED**.
+- [ ] Remaining V1.0 blockers: movies CI acceptance; books and dreams migration; server-authoritative daily tasks/XP/levels/achievements; live staging two-account acceptance; backup/restore rehearsal; independent Rules review.
+- [ ] Production Firebase, production Rules and `main` remain unchanged. No deployment performed. Release remains **NOT READY**.

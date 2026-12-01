@@ -17,6 +17,7 @@ import { createRestaurantCallables } from './restaurant-callables.js';
 import { createMovieCallables } from './movie-callables.js';
 import { createBookCallables } from './book-callables.js';
 import { createDreamCallables } from './dream-callables.js';
+import { createGamificationCallables } from './gamification-callables.js';
 
 if (getApps().length === 0) initializeApp();
 
@@ -139,3 +140,10 @@ export const getMyDreamV1 = dreams.getMyDreamV1;
 export const createMyDreamV1 = dreams.createMyDreamV1;
 export const updateMyDreamV1 = dreams.updateMyDreamV1;
 export const deleteMyDreamV1 = dreams.deleteMyDreamV1;
+
+
+const gamification = createGamificationCallables({ onCall, HttpsError, getFirestore, FieldValue });
+
+export const getMyDailyTasksV1 = gamification.getMyDailyTasksV1;
+export const claimMyDailyTaskV1 = gamification.claimMyDailyTaskV1;
+export const claimMyDailyBonusV1 = gamification.claimMyDailyBonusV1;

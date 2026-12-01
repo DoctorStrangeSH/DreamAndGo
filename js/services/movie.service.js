@@ -1,24 +1,20 @@
-import { db } from '../config/firebase.js';
 import { APP_CONFIG } from '../config/constants.js';
-import { 
-    collection,
-    doc,
-    addDoc,
-    getDocs,
-    getDoc,
-    updateDoc,
-    deleteDoc,
-    query,
-    orderBy,
-    serverTimestamp,
-    where
-} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+import { app, appCheck } from '../config/firebase.js';
+import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-functions.js';
+import { MovieCallableClient } from '../core/movie-callable-client.js';
 
 export class MovieService {
     constructor() {
-        this.db = db;
         this.workerUrl = APP_CONFIG.CLOUDFLARE_WORKER_URL;
         this.cache = new Map();
+        this.userMoviesCache = new Map();
+        this.client = new MovieCallableClient({
+            firebaseApp: app,
+            check: appCheck,
+            backendReady: document.querySelector('meta[name="firebase-functions-backend-ready"]')?.content?.trim().toLowerCase() === 'true',
+            functionsFactory: getFunctions,
+            callableFactory: httpsCallable
+        });
     }
 
     async searchMovies(query, page = 1) {
@@ -189,33 +185,17 @@ export class MovieService {
         }
     }
 
-    async getUserMovies(userId, filters = {}) {
+    async getUserMovies(_userId, filters = {}) {
+        const cacheKey = JSON.stringify(filters || {});
+        const cached = this.userMoviesCache.get(cacheKey);
+        if (cached && Date.now() - cached.timestamp < 30000) return cached.data;
         try {
-            const moviesRef = collection(this.db, 'users', userId, 'movies');
-            let q = query(moviesRef, orderBy('createdAt', 'desc'));
-            
-            if (filters.status && filters.status !== 'all') {
-                q = query(q, where('status', '==', filters.status));
-            }
-            
-            const snapshot = await getDocs(q);
-            const movies = [];
-            
-            snapshot.forEach(doc => {
-                if (doc.id !== '_init') {
-                    const data = doc.data();
-                    movies.push({
-                        id: doc.id,
-                        ...data,
-                        createdAt: data.createdAt?.toDate?.() || new Date()
-                    });
-                }
-            });
-            
-            if (filters.genre && filters.genre !== 'all') {
-                return movies.filter(m => m.genreIds?.includes(parseInt(filters.genre)));
-            }
-            
+            const movies = (await this.client.list(filters)).map(movie => ({
+                ...movie,
+                createdAt: movie.createdAt ? new Date(movie.createdAt) : new Date(),
+                updatedAt: movie.updatedAt ? new Date(movie.updatedAt) : null
+            }));
+            this.userMoviesCache.set(cacheKey, { data: movies, timestamp: Date.now() });
             return movies;
         } catch (error) {
             console.error('Ошибка загрузки фильмов пользователя:', error);
@@ -223,38 +203,27 @@ export class MovieService {
         }
     }
 
-    async addMovie(userId, movieData) {
+    async addMovie(_userId, movieData) {
         try {
-            const moviesRef = collection(this.db, 'users', userId, 'movies');
-            
-            const newMovie = {
+            const payload = {
                 ...movieData,
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp(),
                 status: movieData.status || 'to_watch',
                 userRating: movieData.userRating || 0,
-                review: movieData.review || '',
-                notes: movieData.notes || ''
+                review: movieData.review || ''
             };
-            
-            const docRef = await addDoc(moviesRef, newMovie);
-            await this.updateUserStats(userId);
-            
-            return { success: true, id: docRef.id };
+            const result = await this.client.create(payload);
+            this.userMoviesCache.clear();
+            return { success: true, id: result.id };
         } catch (error) {
             console.error('Ошибка добавления фильма:', error);
             return { success: false, error: error.message };
         }
     }
 
-    async updateMovie(userId, movieId, updates) {
+    async updateMovie(_userId, movieId, updates) {
         try {
-            const movieRef = doc(this.db, 'users', userId, 'movies', movieId);
-            await updateDoc(movieRef, {
-                ...updates,
-                updatedAt: serverTimestamp()
-            });
-            
+            await this.client.update(movieId, updates);
+            this.userMoviesCache.clear();
             return { success: true };
         } catch (error) {
             console.error('Ошибка обновления фильма:', error);
@@ -262,12 +231,10 @@ export class MovieService {
         }
     }
 
-    async deleteMovie(userId, movieId) {
+    async deleteMovie(_userId, movieId) {
         try {
-            const movieRef = doc(this.db, 'users', userId, 'movies', movieId);
-            await deleteDoc(movieRef);
-            await this.updateUserStats(userId);
-            
+            await this.client.remove(movieId);
+            this.userMoviesCache.clear();
             return { success: true };
         } catch (error) {
             console.error('Ошибка удаления фильма:', error);
@@ -275,22 +242,7 @@ export class MovieService {
         }
     }
 
-    async updateUserStats(userId) {
-        try {
-            const movies = await this.getUserMovies(userId);
-            const watched = movies.filter(m => m.status === 'watched').length;
-            const toWatch = movies.filter(m => m.status === 'to_watch').length;
-            
-            const userRef = doc(this.db, 'users', userId);
-            await updateDoc(userRef, {
-                'stats.movies': movies.length,
-                'stats.moviesWatched': watched,
-                'stats.moviesToWatch': toWatch
-            });
-        } catch (error) {
-            console.error('Ошибка обновления статистики:', error);
-        }
-    }
+    async updateUserStats() { return true; }
 
     clearCache() {
         this.cache.clear();

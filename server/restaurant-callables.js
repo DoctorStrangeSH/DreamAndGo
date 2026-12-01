@@ -1,3 +1,4 @@
+import { recordVerifiedGamificationEvent } from './gamification-callables.js';
 const REGION = 'europe-west3';
 const CUISINES = new Set(['Итальянская', 'Японская', 'Русская', 'Французская', 'Мексиканская', 'Китайская', 'Индийская', 'Грузинская']);
 const STATUSES = new Set(['visited', 'want_to_visit']);
@@ -119,6 +120,7 @@ export function createRestaurantCallables({ onCall, HttpsError, getFirestore, Fi
         const now = FieldValue.serverTimestamp();
         await ref.create({ ...input, createdAt: now, updatedAt: now });
         await refreshStats(db(), uid);
+        await recordVerifiedGamificationEvent(db(), uid, 'add_restaurant', `restaurant_${ref.id}`, FieldValue);
         return { success: true, id: ref.id };
     });
     const updateMyRestaurantV1 = onCall(options, async request => {

@@ -476,3 +476,15 @@ This pass inspected the integration-branch browser service implementations, not 
 - [x] Unit: **230/230**; real Chromium: **4/4**; JavaScript syntax: **121 files**.
 - [x] Test verifies anonymous, owner and unrelated account cannot directly read the private user document; client writes to XP, level, achievements and user root are denied.
 - [ ] Server-authoritative XP calculation, task completion verification and exactly-once reward claims remain **NOT DONE**. Rules protection alone does not award rewards or verify actions.
+
+
+### Travels — owner-scoped callable migration implemented; CI pending — 2026-12-01
+
+- [x] Added `listMyTravelsV1`, `getMyTravelV1`, `createMyTravelV1`, `updateMyTravelV1`, `deleteMyTravelV1` in `server/travel-callables.js`; every endpoint derives the owner UID from Auth and enforces App Check in `europe-west3`.
+- [x] Added strict allowlists and validation for travel fields, enums, IDs, budget, rating and HTTPS photo URLs; timestamps are generated server-side.
+- [x] Server recomputes `stats.travels`, `stats.travelsPlanned`, `stats.travelsVisited`; client no longer writes these counters.
+- [x] Switched `TravelService` to the callable adapter; its public method signatures and UI result shapes are retained. The client does not send UID to any callable.
+- [x] Legacy Firestore client access to `users/{uid}/travels` remains denied by the catch-all Rules policy; no Rules expansion or deployment was made.
+- [x] Added unit validation tests, client adapter tests, callable export/App Check contract checks, and Firestore Emulator owner CRUD/isolation tests.
+- [ ] Exact-HEAD CI and Emulator execution for this migration are pending.
+- [ ] Two-account staging verification and production release remain **NOT DONE**.

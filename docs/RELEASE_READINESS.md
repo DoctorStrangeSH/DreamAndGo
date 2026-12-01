@@ -482,3 +482,15 @@
 - [x] Confirms owner, unrelated account and anonymous direct reads remain denied, and owner direct writes remain denied while legacy client services are not migrated.
 - [ ] Exact-HEAD CI for this test is pending.
 - [ ] Functional owner-scoped CRUD for these collections is a remaining V1.0 blocker; do not broaden Firestore Rules until the services use validated server APIs or equivalent tested owner-scoped rules.
+
+
+## Legacy personal collection guard passed; XP integrity tests added — 2026-12-01
+
+- [x] Exact-HEAD run [46632835739](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46632835739) passed on `30a7ea602627a21c9bb054e7e51d09d8163da7d1`: Unit **230/230**, Chromium **4/4**, Firestore Emulator **36/36**, syntax **121 files**.
+- [x] Legacy personal collections are verified deny-by-default for document reads, collection queries and direct client writes.
+- [x] Inspection identified client-trust issues in the current gamification path: `onUserAction(action)` accepts a client-selected action; `LevelService.addXP` writes XP directly; `claimTaskReward` performs separate client writes for claim and XP; `claimBonusReward` marks the bonus but does not award its returned 150 XP; the widget additionally calls `awardXP('daily_login')` after a task claim.
+- [x] Added a Rules Emulator test denying direct client reads/writes of private user docs and direct mutation of XP, level and achievement state.
+- [ ] Exact-HEAD CI for the new XP/level/achievement test is pending.
+- [ ] V1.0 blocker: replace client-authoritative action/progress/reward handling with authenticated, App-Check-protected server operations. Server must verify the underlying event, atomically claim reward and grant XP exactly once, and award the 150 XP bonus exactly once. Do not trust a client-supplied action or progress value.
+- [ ] Migrate personal CRUD for travels, restaurants, movies, books and dreams to owner-scoped server APIs; then add positive owner CRUD and negative cross-account tests before expanding any Rules.
+- [ ] Production Firebase, production Rules and `main` remain unchanged. Release remains **NOT READY**.

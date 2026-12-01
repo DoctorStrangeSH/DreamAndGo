@@ -513,3 +513,14 @@
 - [x] The plan preserves current owner subcollection paths and existing data shapes where possible; it explicitly keeps legacy client Rules closed until each callable vertical slice is tested and the UI is switched.
 - [x] It defines concrete owner-isolation, validation, App Check, replay/idempotency, bonus reward and staging acceptance criteria.
 - [ ] Implementation of the five CRUD vertical slices and server-authoritative gamification remains **NOT DONE**. This document is a plan, not implementation evidence.
+
+
+## V1.0 substage 9.7.1 — Travels callable vertical slice added — 2026-12-01
+
+- [x] Implemented five owner-scoped travel callables with Auth-derived UID, App Check enforcement, strict payload validation and server timestamps.
+- [x] Added server-side recomputation of travel aggregate counters while preserving unrelated profile stats.
+- [x] Replaced direct Firestore access in `TravelService` with callable adapter; legacy document paths/data remain unchanged.
+- [x] Added unit tests for authentication, validation and App Check; client adapter tests; export contract coverage; Firestore Emulator tests for owner CRUD, cross-account isolation and stats.
+- [ ] Exact-HEAD CI/Emulator result is pending; this substage is **NOT ACCEPTED** until it passes.
+- [ ] Direct client reads/writes remain denied. No Firestore Rules, production Firebase, deployment or `main` changes.
+- [ ] Remaining V1.0 work: staging two-account verification, migration of restaurants/movies/books/dreams, server-authoritative daily tasks/XP/achievements, backup/restore rehearsal and independent Rules review.

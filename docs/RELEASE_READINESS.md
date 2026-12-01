@@ -474,3 +474,11 @@
 - [ ] Staging two-account block/unblock and immediate message-send rejection remain **NOT DONE**.
 - [ ] Legacy owner-data collections, progression/reward integrity, real staging Firebase, backup/restore and independent Rules review remain **NOT DONE**.
 - [ ] Production Firebase, production Rules and `main` were not changed. Release remains **NOT READY**.
+
+
+## Legacy personal collection boundary guard added — 2026-12-01
+
+- [x] Added Rules Emulator regression coverage for travels, restaurants, movies, books, dreams and dailyTasks.
+- [x] Confirms owner, unrelated account and anonymous direct reads remain denied, and owner direct writes remain denied while legacy client services are not migrated.
+- [ ] Exact-HEAD CI for this test is pending.
+- [ ] Functional owner-scoped CRUD for these collections is a remaining V1.0 blocker; do not broaden Firestore Rules until the services use validated server APIs or equivalent tested owner-scoped rules.

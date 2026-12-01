@@ -454,3 +454,13 @@
 - [ ] Exact-HEAD CI for the new Chat V2 Rules test is pending.
 - [ ] Live staging Firebase, real two-account acceptance, App Check/HTTPS Callable transport verification, backup/restore rehearsal and independent Rules review remain **NOT DONE**.
 - [ ] Production and `main` remain unchanged. Release remains **NOT READY**.
+
+
+## Chat V2 Rules CI passed; block boundary test added — 2026-12-01
+
+- [x] Exact-HEAD run [46614057504](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46614057504) passed on `2cb3045086ee83e0c912b2e7ae889c7986d1d840`; the run includes the Chat V2 Rules test from `6d9a1c8`.
+- [x] All workflow stages passed, including unit tests, Chromium browser tests, Firestore Emulator and JavaScript syntax.
+- [x] Added a new Rules Emulator test for private server-managed block relationships; it verifies both relationship directions and denies direct reads/writes by all client roles.
+- [ ] Exact-HEAD CI for the new block test is pending.
+- [ ] Live staging/two-account tests, App Check/HTTPS Callable transport verification, backup/restore rehearsal and independent Rules review remain **NOT DONE**.
+- [ ] Production Firebase, production Rules and `main` were not changed. Release remains **NOT READY**.

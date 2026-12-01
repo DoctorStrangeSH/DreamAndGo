@@ -1,3 +1,4 @@
+import { recordVerifiedGamificationEvent } from './gamification-callables.js';
 const REGION = 'europe-west3';
 const TRAVEL_TYPES = new Set(['city', 'nature', 'mountains', 'beach', 'culture']);
 const TRAVEL_STATUSES = new Set(['planned', 'visited']);
@@ -171,6 +172,7 @@ export function createTravelCallables({ onCall, HttpsError, getFirestore, FieldV
             const now = FieldValue.serverTimestamp();
             await reference.create({ ...input, createdAt: now, updatedAt: now });
             await refreshTravelStats(db(), uid);
+            await recordVerifiedGamificationEvent(db(), uid, 'add_travel', `travel_${reference.id}`, FieldValue);
             const created = await reference.get();
             return { success: true, id: reference.id, travel: serializeTravel(created) };
         } catch (error) {

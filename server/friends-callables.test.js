@@ -34,10 +34,12 @@ function setup(seed = {}) {
                     const value = records.get(ref.path);
                     return {
                         exists: value !== undefined,
-                        data: () => value
+                        data: () => value,
+                        get: field => value?.[field]
                     };
                 },
                 create(ref, data) { writes.push({ type: 'create', path: ref.path, data }); },
+                set(ref, data, options = {}) { writes.push({ type: 'set', path: ref.path, data, merge: options.merge }); },
                 update(ref, data) { writes.push({ type: 'update', path: ref.path, data }); },
                 delete(ref) { writes.push({ type: 'delete', path: ref.path }); }
             };
@@ -46,6 +48,8 @@ function setup(seed = {}) {
                 if (write.type === 'create') {
                     if (records.has(write.path)) throw new Error('already exists');
                     records.set(write.path, write.data);
+                } else if (write.type === 'set') {
+                    records.set(write.path, write.merge ? { ...(records.get(write.path) || {}), ...write.data } : write.data);
                 } else if (write.type === 'delete') {
                     records.delete(write.path);
                 } else {

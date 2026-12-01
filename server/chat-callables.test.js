@@ -20,7 +20,8 @@ function createHarness(seed = {}) {
             id: path.split('/').at(-1),
             ref: documentRef(path),
             exists: value !== undefined,
-            data: () => value
+            data: () => value,
+            get: field => value?.[field]
         };
     };
     const documentRef = path => ({

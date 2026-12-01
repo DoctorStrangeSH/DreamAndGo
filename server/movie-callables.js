@@ -116,6 +116,12 @@ export function createMovieCallables({ onCall, HttpsError, getFirestore, FieldVa
         const snap = await ref.get();
         if (!snap.exists) throw new HttpsError('not-found', 'Фильм не найден');
         await ref.update({ ...updates, updatedAt: FieldValue.serverTimestamp() });
+        if (Number(updates.userRating) > 0 && !(Number(snap.get('userRating')) > 0)) {
+            await recordVerifiedGamificationEvent(getFirestore(), uid, 'rate', `movie_rating_${id}`, FieldValue);
+        }
+        if (typeof updates.review === 'string' && updates.review.trim() && !(typeof snap.get('review') === 'string' && snap.get('review').trim())) {
+            await recordVerifiedGamificationEvent(getFirestore(), uid, 'review', `movie_review_${id}`, FieldValue);
+        }
         await refreshStats(getFirestore(), uid);
         return { success: true };
     });

@@ -49,7 +49,8 @@ function setup(seed = {}) {
                     if (records.has(write.path)) throw new Error('already exists');
                     records.set(write.path, write.data);
                 } else if (write.type === 'set') {
-                    records.set(write.path, write.merge ? { ...(records.get(write.path) || {}), ...write.data } : write.data);
+                    const current = records.get(write.path) || {};
+                    records.set(write.path, write.merge ? { ...current, ...write.data, ...(write.data.stats ? { stats: { ...(current.stats || {}), ...write.data.stats } } : {}) } : write.data);
                 } else if (write.type === 'delete') {
                     records.delete(write.path);
                 } else {

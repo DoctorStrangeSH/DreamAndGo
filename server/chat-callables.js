@@ -1,3 +1,4 @@
+import { recordVerifiedGamificationEvent } from './gamification-callables.js';
 import { createHash } from 'node:crypto';
 
 const REGION = 'europe-west3';
@@ -300,6 +301,9 @@ export function createChatCallables({ onCall, HttpsError, getFirestore, FieldVal
                 });
                 return { messageId: messageRef.id, receiverUid, duplicate: false };
             });
+            if (!result.duplicate) {
+                await recordVerifiedGamificationEvent(db, actorUid, 'send_message', `message_${actorUid}_${result.messageId}`, FieldValue);
+            }
             return { success: true, ...result };
         } catch (error) {
             if (error instanceof HttpsError) throw error;

@@ -417,3 +417,15 @@
 - The root `npm test` already includes `tests/*.test.js`; username planner and CLI tests are included by that glob. A temporary explicit duplicate addition was reverted.
 - Exact-HEAD run for corrected commit `896ebd3e8d7ea4a795f4edcf6084e666f902ce47`: [run 46440692956](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46440692956), currently in progress at the time of this update.
 - Until this run completes successfully, exact-HEAD CI remains **PENDING** and the release remains **NOT READY**.
+
+
+## Username backfill recovery test follow-up — 2026-12-01
+
+- Run [46442686536](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46442686536) confirmed unit tests **230/230** and Chromium tests **4/4** passed; Firestore Emulator failed only in the new partial-resume assertion.
+- First failure: the injected Firestore adapter targeted the wrong collection after the fixture isolation change. The test now uses dedicated collections and a dedicated registry document.
+- Second failure: the resumed result correctly reported **one remaining reservation before apply**, while the test incorrectly expected two. Corrected the expected count; migration implementation was not changed.
+- Current correction commit: `45ef2c9a7b40b9950ff0af4ab4221421a1ab763a`. Exact-HEAD run: [46612428924](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46612428924), status was in progress when recorded.
+- Added a Rules Emulator test for public profile projections: anonymous/other/owner reads succeed; client create/update/delete remain denied. This tests the existing rules without broadening access.
+- Newest commit containing that Rules test: `94147c81f92474be932c2a83f5eff6a49f1ec5bd`. Exact-HEAD run: [46612490278](https://github.com/DoctorStrangeSH/DreamAndGo/actions/runs/46612490278), status was pending when recorded.
+- [ ] Both exact-HEAD CI runs must complete successfully before marking the migration recovery test or profile Rules test as verified.
+- [ ] Staging Firebase, real backup/restore, two-account staging acceptance and production Rules review remain **NOT DONE**. Release remains **NOT READY**.

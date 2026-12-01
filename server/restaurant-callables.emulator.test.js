@@ -51,7 +51,7 @@ test('Firestore Emulator restaurant CRUD is owner-scoped and keeps stats server-
     const updated = await endpoints.getMyRestaurantV1({ auth: { uid: owner }, data: { restaurantId: created.id } });
     assert.equal(updated.restaurant.status, 'visited');
     assert.deepEqual((await db.collection('users').doc(owner).get()).get('stats'), {
-        xp: 75, restaurants: 1, restaurantsVisited: 1, restaurantsWantToVisit: 0
+        xp: 105, level: 1, restaurants: 1, restaurantsVisited: 1, restaurantsWantToVisit: 0
     });
     assert.deepEqual((await db.collection('users').doc(other).get()).get('stats'), { xp: 20, restaurants: 0 });
     await endpoints.deleteMyRestaurantV1({ auth: { uid: owner }, data: { restaurantId: created.id } });

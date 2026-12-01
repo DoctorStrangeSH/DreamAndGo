@@ -12,6 +12,7 @@ import { createFriendCallables } from './friends-callables.js';
 import { createFriendReadCallables } from './friends-read-callables.js';
 import { createNotificationCallables } from './notifications-callables.js';
 import { createChatCallables } from './chat-callables.js';
+import { createTravelCallables } from './travel-callables.js';
 
 if (getApps().length === 0) initializeApp();
 
@@ -89,3 +90,12 @@ export const getPrivateMessageStatusV2 = chat.getPrivateMessageStatusV2;
 export const markPrivateMessageReadV2 = chat.markPrivateMessageReadV2;
 export const markPrivateMessagesReadV2 = chat.markPrivateMessagesReadV2;
 export const getPrivateChatUnreadV2 = chat.getPrivateChatUnreadV2;
+
+
+const travels = createTravelCallables({ onCall, HttpsError, getFirestore, FieldValue });
+
+export const listMyTravelsV1 = travels.listMyTravelsV1;
+export const getMyTravelV1 = travels.getMyTravelV1;
+export const createMyTravelV1 = travels.createMyTravelV1;
+export const updateMyTravelV1 = travels.updateMyTravelV1;
+export const deleteMyTravelV1 = travels.deleteMyTravelV1;

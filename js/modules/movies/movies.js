@@ -432,7 +432,11 @@ export class MoviesModule {
             btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
                 if (confirm('Удалить фильм?')) {
-                    await this.movieService.deleteMovie(window.app.currentUser.uid, btn.dataset.movieId);
+                    const result = await this.movieService.deleteMovie(window.app.currentUser.uid, btn.dataset.movieId);
+                    if (!result?.success) {
+                        window.app.ui.showToast(result?.error || 'Не удалось удалить фильм', 'error');
+                        return;
+                    }
                     window.app.ui.showToast('Фильм удалён', 'info');
                     await this.loadMyMovies();
                     window.app.refreshUserData();
